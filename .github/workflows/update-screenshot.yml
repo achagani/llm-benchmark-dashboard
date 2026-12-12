@@ -40,12 +40,12 @@ jobs:
             http://127.0.0.1:8000 assets/dashboard-preview.png
       - name: Commit screenshot
         run: |
-          if git diff --quiet -- assets/dashboard-preview.png; then
+          git add assets/dashboard-preview.png
+          if git diff --cached --quiet -- assets/dashboard-preview.png; then
             echo 'Screenshot unchanged'
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/dashboard-preview.png
           git commit -m 'docs: update dashboard screenshot'
           git push
