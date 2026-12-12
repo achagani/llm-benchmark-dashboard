@@ -26,8 +26,6 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - name: Install Chromium
-        run: npx --yes playwright@1.56.1 install --with-deps chromium
       - name: Capture dashboard
         run: |
           python3 -m http.server 8000 --bind 127.0.0.1 &
@@ -35,6 +33,7 @@ jobs:
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           npx --yes playwright@1.56.1 screenshot \
             --browser=chromium \
+            --channel=chrome \
             --viewport-size='1280,900' \
             --full-page \
             --wait-for-selector='#table-section:not([hidden])' \
