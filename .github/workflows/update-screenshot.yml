@@ -1,0 +1,52 @@
+name: Update README screenshot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - data/models.json
+      - assets/app.js
+      - assets/dashboard.css
+      - .github/workflows/update-screenshot.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readme-screenshot
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Install Chromium
+        run: npx --yes playwright@1.56.1 install chromium --with-deps
+      - name: Capture dashboard
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          npx --yes playwright@1.56.1 screenshot \
+            --browser=chromium \
+            --viewport-size='1280,900' \
+            --full-page \
+            --wait-for-selector='#table-section:not([hidden])' \
+            http://127.0.0.1:8000 assets/dashboard-preview.png
+      - name: Commit screenshot
+        run: |
+          if git diff --quiet -- assets/dashboard-preview.png; then
+            echo 'Screenshot unchanged'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/dashboard-preview.png
+          git commit -m 'docs: update dashboard screenshot'
+          git push
