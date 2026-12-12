@@ -27,7 +27,7 @@ jobs:
         with:
           node-version: '22'
       - name: Install Chromium
-        run: npx --yes playwright@1.56.1 install chromium --with-deps
+        run: npx --yes playwright@1.56.1 install --with-deps chromium
       - name: Capture dashboard
         run: |
           python3 -m http.server 8000 --bind 127.0.0.1 &
