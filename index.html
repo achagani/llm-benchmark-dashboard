@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Daily-updated LLM pricing and benchmark comparison heatmap.">
+<title>LLM Benchmark Atlas</title>
+<style>
+/* shadcn/ui design tokens — neutral base, radius 0.625rem.
+   Single source of truth for job- and agent-produced HTML.
+   Dark is the default for dashboard surfaces; add class="light" to opt out. */
+
+:root {
+  --radius: 0.625rem;
+
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #171717;
+  --card-foreground: #fafafa;
+  --popover: #171717;
+  --popover-foreground: #fafafa;
+  --primary: #e5e5e5;
+  --primary-foreground: #171717;
+  --secondary: #262626;
+  --secondary-foreground: #fafafa;
+  --muted: #262626;
+  --muted-foreground: #a1a1a1;
+  --accent: #262626;
+  --accent-foreground: #fafafa;
+  --destructive: #ff6467;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.10);
+  --input: rgba(255, 255, 255, 0.15);
+  --ring: #737373;
+
+  --success: #4ade80;
+  --warning: #facc15;
+  --info: #60a5fa;
+
+  --success-subtle: rgba(74, 222, 128, 0.12);
+  --warning-subtle: rgba(250, 204, 21, 0.12);
+  --destructive-subtle: rgba(255, 100, 103, 0.12);
+  --info-subtle: rgba(96, 165, 250, 0.12);
+
+  --chart-1: #60a5fa;
+  --chart-2: #4ade80;
+  --chart-3: #facc15;
+  --chart-4: #c084fc;
+  --chart-5: #f87171;
+  /* Syntax highlighting. Distinct from the chart ramp: chart-2 (#16a34a) and
+     chart-3 (#d97706) fail 4.5:1 on the light --muted panel (3.02 and 2.92),
+     and a code view is body text, not decoration. These pairs are measured
+     against --muted in each theme. */
+  --syn-kw: #c084fc;
+  --syn-str: #4ade80;
+  --syn-num: #facc15;
+  --syn-bi: #60a5fa;
+  --syn-com: #a1a1a1;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 1px 2px -1px rgba(0, 0, 0, 0.5);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+}
+
+.light {
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #171717;
+  --muted: #f5f5f5;
+  --muted-foreground: #737373;
+  --accent: #f5f5f5;
+  --accent-foreground: #171717;
+  --destructive: #e7000b;
+  --destructive-foreground: #ffffff;
+  --border: #e5e5e5;
+  --input: #e5e5e5;
+  --ring: #a1a1a1;
+
+  --success: #16803c;
+  --warning: #a16207;
+  --info: #1d4ed8;
+
+  --success-subtle: rgba(22, 128, 60, 0.10);
+  --warning-subtle: rgba(161, 98, 7, 0.10);
+  --destructive-subtle: rgba(231, 0, 11, 0.08);
+  --info-subtle: rgba(29, 78, 216, 0.08);
+
+  /* Three-stop comparison heatmap. Cell text and background are paired. */
+  --heatmap-best-bg: #bbf7d0;
+  --heatmap-best-fg: #166534;
+  --heatmap-mid-bg: #fef08a;
+  --heatmap-mid-fg: #854d0e;
+  --heatmap-worst-bg: #fecaca;
+  --heatmap-worst-fg: #991b1b;
+  --heatmap-empty-bg: #f3f4f6;
+
+  --chart-1: #2563eb;
+  --chart-2: #16a34a;
+  --chart-3: #d97706;
+  --chart-4: #9333ea;
+  --chart-5: #dc2626;
+  /* Syntax highlighting on the light --muted panel. Measured: kw 6.41,
+     str 4.60, num 4.52, bi 6.15, com 7.17 - all >= 4.5:1. */
+  --syn-kw: #7e22ce;
+  --syn-str: #15803d;
+  --syn-num: #a16207;
+  --syn-bi: #1d4ed8;
+  --syn-com: #525252;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.10), 0 1px 2px -1px rgba(0, 0, 0, 0.10);
+}
+
+/* ===================================================================
+   FOUNDATION SCALES (added 2026-10-24)
+
+   The kit previously defined colour roles, radius and two shadows, and
+   nothing else: spacing, type, motion and layering were re-invented per
+   renderer, which is how surfaces drift apart. These are additive and
+   deliberately define NO colour token, so both the dark :root block above
+   and the .light override keep working untouched.
+   =================================================================== */
+
+:root {
+  /* --- spacing: 4px base, one scale for the whole fleet --- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* --- type scale: named steps, not loose numbers --- */
+  --font-size-xs: 11px;
+  --font-size-sm: 12.5px;
+  --font-size-base: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 22px;
+  --font-size-2xl: 28px;
+  --font-size-3xl: 36px;
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.65;
+
+  --weight-normal: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.05em;
+  --tracking-caps: 0.06em;
+
+  /* --- control geometry. 32px suits a pointer; the coarse-pointer query
+         below lifts it to the 44px touch floor. --- */
+  --control-h: 32px;
+  --control-h-sm: 28px;
+  --control-h-lg: 40px;
+  --touch-target: 44px;
+
+  /* --- borders and focus --- */
+  --border-width: 1px;
+  --border-width-strong: 2px;
+  --focus-width: 2px;
+  --focus-offset: 2px;
+
+  /* --- motion: state changes only, never decoration --- */
+  --duration-instant: 80ms;
+  --duration-fast: 120ms;
+  --duration-base: 160ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* --- layering: named steps, so no renderer invents z-index: 9999 --- */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-overlay: 1000;
+  --z-toast: 2000;
+
+  /* --- readable measure: 45-75ch is the band --- */
+  --measure: 68ch;
+  --measure-narrow: 52ch;
+  --container-max: 1200px;
+}
+
+/* Density is a product decision, not a theme. Data-dense tools (analytics,
+   monitoring, tables) opt in; reading surfaces stay at the default. */
+[data-density="compact"] {
+  --space-2: 6px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 14px;
+  --space-6: 16px;
+  --font-size-base: 13px;
+  --font-size-md: 15px;
+  --control-h: 28px;
+  --leading-normal: 1.4;
+}
+
+/* Touch surfaces must never ship a control smaller than a fingertip. */
+@media (pointer: coarse) {
+  :root {
+    --control-h: var(--touch-target);
+    --control-h-sm: 38px;
+    --control-h-lg: 48px;
+  }
+}
+
+/* ===================================================================
+   DOSSIER SCOPE (added 2026-12-13)
+
+   Editorial one-pagers: travel itineraries, briefs, dossiers. Paper surface,
+   serif display type, warm accent. Scoped so the base dark/light themes are
+   untouched. Components live in dossier.css; page builder in dossier.py.
+   =================================================================== */
+.dossier {
+  --canvas: #e9e2d8;        /* page surround, behind the sheet */
+  --paper: #fbf8f4;         /* the sheet itself */
+  --card-light: #ffffff;    /* aside cards on the paper */
+  --ink: #1b2733;
+  --ink-2: #55636f;
+  --ink-3: #8a7f72;
+  --line: #e7ded3;
+  --line-strong: #d8ccbe;
+  --accent: #b0492a;
+  --accent-deep: #8c3a20;
+  --accent-soft: #f4e7df;
+  --navy: #22384a;
+  --gold: #a8802c;
+  --shadow-dossier: rgba(27, 39, 51, 0.45);
+  --shadow-dossier-soft: rgba(27, 39, 51, 0.06);
+  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+    "Times New Roman", serif;
+}
+
+/* shadcn/ui component layer for standalone HTML.
+   No build step, no Tailwind, no React. Pair with tokens.css.
+   Class names mirror shadcn primitives so output stays recognisable. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ---------- layout ---------- */
+
+.container { max-width: 1200px; margin: 0 auto; }
+
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.row { display: flex; align-items: center; gap: 12px; }
+.row-between { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.wrap { flex-wrap: wrap; }
+.grow { flex: 1 1 auto; min-width: 0; }
+
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid-auto { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+@media (max-width: 900px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- typography ---------- */
+
+h1, h2, h3, h4 { margin: 0; letter-spacing: -0.02em; font-weight: 600; }
+h1 { font-size: 20px; }
+h2 { font-size: 15px; }
+h3 { font-size: 13px; }
+
+.page-title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.page-sub { font-size: 12px; color: var(--muted-foreground); }
+
+.text-sm { font-size: 13px; }
+.text-xs { font-size: 12px; }
+.muted { color: var(--muted-foreground); }
+.faint { color: var(--muted-foreground); opacity: 0.75; }
+.strong { font-weight: 600; color: var(--foreground); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); font-size: 0.9em; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+a { color: var(--info); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--muted);
+  padding: 1px 5px;
+  border-radius: calc(var(--radius) - 4px);
+}
+
+/* ---------- card ---------- */
+
+.card {
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  min-width: 0;
+}
+
+.card-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.card-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+.card-desc { font-size: 12px; color: var(--muted-foreground); margin-top: 2px; }
+.card-ft { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+/* ---------- stat ---------- */
+
+.stat {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  min-width: 0;
+}
+.stat .n {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stat .l {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 3px;
+}
+.stat.accent .n { color: var(--info); }
+.stat.alert .n { color: var(--destructive); }
+.stat.ok .n { color: var(--success); }
+
+/* ---------- badge ---------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+.badge-outline { background: transparent; border-color: var(--border); color: var(--muted-foreground); }
+.badge-info { background: var(--info-subtle); color: var(--info); }
+.badge-success { background: var(--success-subtle); color: var(--success); }
+.badge-warning { background: var(--warning-subtle); color: var(--warning); }
+.badge-destructive { background: var(--destructive-subtle); color: var(--destructive); }
+.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none; }
+
+/* ---------- button ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--control-h);
+  padding: 0 12px;
+  border-radius: calc(var(--radius) - 4px);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard);
+}
+.btn:hover { background: var(--accent); }
+.btn-primary { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.btn-primary:hover { opacity: 0.9; }
+.btn-ghost { background: transparent; border-color: transparent; }
+.btn-ghost:hover { background: var(--accent); }
+.btn-sm { height: var(--control-h-sm); padding: 0 10px; font-size: 12px; }
+.btn-lg { height: var(--control-h-lg); padding: 0 16px; font-size: 14px; }
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn[data-loading="true"] { cursor: progress; }
+.btn .spinner { width: 12px; height: 12px; }
+
+/* ---------- separator ---------- */
+
+.sep { height: 1px; background: var(--border); border: 0; margin: 16px 0; }
+
+/* ---------- table ---------- */
+
+.table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted-foreground);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.table td { padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table tbody tr:last-child td { border-bottom: none; }
+.table tbody tr:hover td { background: var(--accent); }
+
+/* ---------- alert ---------- */
+
+.alert {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--card);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.alert-info { background: var(--info-subtle); border-color: transparent; }
+.alert-success { background: var(--success-subtle); border-color: transparent; }
+.alert-warning { background: var(--warning-subtle); border-color: transparent; }
+.alert-destructive { background: var(--destructive-subtle); border-color: transparent; }
+.alert .alert-title { font-weight: 600; margin-bottom: 2px; }
+
+/* ---------- empty ---------- */
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.empty .empty-title { font-weight: 600; color: var(--foreground); font-size: 13px; }
+
+/* ---------- progress ---------- */
+
+.progress { height: 6px; background: var(--muted); border-radius: 9999px; overflow: hidden; }
+.progress-bar { height: 100%; background: var(--primary); border-radius: 9999px; }
+.progress-bar.info { background: var(--info); }
+.progress-bar.success { background: var(--success); }
+.progress-bar.warning { background: var(--warning); }
+.progress-bar.destructive { background: var(--destructive); }
+
+/* ---------- list ---------- */
+
+.list { display: flex; flex-direction: column; gap: 8px; }
+.list-item {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: calc(var(--radius) - 2px);
+  border: 1px solid var(--border);
+  background: var(--card);
+  min-width: 0;
+}
+.list-item .li-title { font-size: 13px; font-weight: 600; }
+.list-item .li-desc { font-size: 12.5px; color: var(--muted-foreground); margin-top: 2px; line-height: 1.45; }
+
+/* ---------- footer ---------- */
+
+.foot {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+/* ---------- focus ---------- */
+
+.btn:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+/* Dashboard-specific layout. Colours and geometry come from the shared kit. */
+[hidden] {
+  display: none !important;
+}
+
+:root {
+  scroll-padding-block-start: var(--space-16);
+}
+
+body {
+  padding: var(--space-4);
+}
+
+.container {
+  max-width: var(--container-max);
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  transform: translateY(-200%);
+  z-index: var(--z-toast);
+  background: var(--card);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.app-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-block-end: var(--space-4);
+}
+
+.title-block {
+  min-width: 0;
+}
+
+.title-block h1 {
+  font-size: var(--font-size-xl);
+  line-height: var(--leading-tight);
+}
+
+.title-block p {
+  margin: var(--space-1) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm);
+}
+
+.header-actions,
+.button-group,
+.filter-pills,
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.freshness {
+  white-space: nowrap;
+}
+
+.control-panel {
+  padding: var(--space-3) var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+.control-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.85fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.control-group {
+  min-width: 0;
+}
+
+.control-group + .control-group {
+  margin-block-start: var(--space-3);
+}
+
+.control-label,
+.priority-label {
+  display: block;
+  margin-block-end: var(--space-2);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.filter-pills .btn[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.column-picker {
+  margin-block-start: var(--space-2);
+}
+
+.column-picker summary {
+  width: fit-content;
+  min-height: var(--control-h);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm);
+  text-decoration: underline;
+  text-underline-position: from-font;
+}
+
+.column-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-3);
+  padding-block-start: var(--space-2);
+}
+
+.check-label,
+.sort-label,
+.hosting-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.check-label input,
+.sort-label input,
+.hosting-option input {
+  width: var(--space-4);
+  height: var(--space-4);
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.priority-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.priority-control {
+  min-width: 0;
+}
+
+.priority-control label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+}
+
+.priority-control output {
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.priority-control input[type="range"] {
+  width: 100%;
+  min-height: var(--control-h);
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.sort-label {
+  margin-block-start: var(--space-1);
+  color: var(--muted-foreground);
+}
+
+.table-section {
+  min-width: 0;
+}
+
+.table-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-block-end: var(--space-2);
+}
+
+.table-heading h2 {
+  font-size: var(--font-size-md);
+}
+
+.table-heading p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-xs);
+}
+
+.table-shell {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--card);
+}
+
+.table-scroll {
+  width: 100%;
+  overflow: visible;
+}
+
+.benchmark-table {
+  table-layout: fixed;
+  width: 100%;
+  font-size: var(--font-size-sm);
+}
+
+.benchmark-table .metric-column {
+  width: 168px;
+}
+
+.benchmark-table th,
+.benchmark-table td {
+  padding: var(--space-2);
+  overflow-wrap: break-word;
+}
+
+.benchmark-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--z-sticky);
+  background: var(--card);
+  vertical-align: bottom;
+  white-space: normal;
+}
+
+.benchmark-table thead th:first-child {
+  z-index: calc(var(--z-sticky) + 1);
+}
+
+.model-heading {
+  min-width: 0;
+  text-align: start;
+}
+
+.model-edit {
+  display: block;
+  width: 100%;
+  min-height: var(--control-h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
+  text-align: start;
+  cursor: pointer;
+}
+
+.model-edit:hover {
+  text-decoration: underline;
+  text-underline-position: from-font;
+}
+
+.model-edit:focus-visible,
+.column-picker summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: var(--focus-offset);
+}
+
+.model-meta {
+  display: block;
+  margin-block-start: var(--space-1);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-xs);
+  font-weight: var(--weight-normal);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+}
+
+.model-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-block-start: var(--space-1);
+}
+
+.model-tags .badge {
+  font-size: var(--font-size-xs);
+  padding: 0 var(--space-1);
+}
+
+.section-row th {
+  position: sticky;
+  inset-block-start: 76px;
+  z-index: var(--z-raised);
+  padding: var(--space-1) var(--space-2);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--tracking-caps);
+  text-align: start;
+  text-transform: uppercase;
+}
+
+.metric-label {
+  text-align: start;
+  vertical-align: middle;
+}
+
+.metric-label .metric-name {
+  display: block;
+  color: var(--foreground);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+}
+
+.metric-label .metric-unit {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--tracking-normal);
+  text-transform: none;
+}
+
+.heat-cell {
+  position: relative;
+  min-width: 0;
+  font-weight: var(--weight-semibold);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.heat-cell[data-rank="best"]::before,
+.heat-cell[data-rank="worst"]::before {
+  display: inline-block;
+  margin-inline-end: var(--space-1);
+  font-size: var(--font-size-xs);
+}
+
+.heat-cell[data-rank="best"]::before {
+  content: "▲";
+}
+
+.heat-cell[data-rank="worst"]::before {
+  content: "▼";
+}
+
+.heat-cell.empty-cell {
+  background: var(--heatmap-empty-bg, var(--muted));
+  color: var(--muted-foreground);
+  font-weight: var(--weight-normal);
+}
+
+.fit-row th,
+.fit-row td {
+  border-block-end: var(--border-width-strong) solid var(--border);
+}
+
+.table-shell tbody tr:hover td,
+.table-shell tbody tr:hover .metric-label {
+  background: inherit;
+}
+
+.table-note {
+  margin: var(--space-2) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-xs);
+}
+
+.status-region {
+  min-height: var(--space-6);
+  margin-block-start: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.loading-state {
+  min-height: 420px;
+  display: grid;
+  place-items: center;
+}
+
+.error-state {
+  margin-block-end: var(--space-4);
+}
+
+.sources {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-block-start: var(--space-2);
+}
+
+dialog {
+  width: min(720px, calc(100% - var(--space-8)));
+  max-height: calc(100dvh - var(--space-8));
+  padding: 0;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow);
+}
+
+dialog::backdrop {
+  background: var(--background);
+  opacity: 0.8;
+}
+
+.dialog-form {
+  padding: var(--space-5);
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--space-4);
+  margin-block-end: var(--space-4);
+}
+
+.dialog-header h2 {
+  font-size: var(--font-size-lg);
+}
+
+.dialog-header p {
+  margin: var(--space-1) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--font-size-sm);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.field {
+  min-width: 0;
+}
+
+.field label,
+.field legend {
+  display: block;
+  margin-block-end: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-medium);
+}
+
+.field input[type="text"],
+.field input[type="number"],
+.field select {
+  width: 100%;
+  min-height: var(--control-h-lg);
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--input);
+  border-radius: calc(var(--radius) - 4px);
+  background: var(--card);
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--font-size-md);
+}
+
+.field fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.hosting-options {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.metrics-fieldset {
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.metrics-fieldset legend {
+  margin-block-end: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.metric-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.form-error {
+  min-height: var(--space-5);
+  color: var(--destructive);
+  font-size: var(--font-size-sm);
+}
+
+.dialog-actions {
+  justify-content: flex-end;
+  margin-block-start: var(--space-4);
+}
+
+.dialog-actions .delete-action {
+  margin-inline-end: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 900px) {
+  .control-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .benchmark-table .metric-column {
+    width: 140px;
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: var(--space-3);
+  }
+
+  .priority-grid,
+  .metric-inputs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .table-scroll {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  .benchmark-table {
+    min-width: 680px;
+  }
+
+  .table-scroll::after {
+    content: "Scroll sideways to compare all visible models";
+    display: block;
+    padding: var(--space-2);
+    color: var(--muted-foreground);
+    font-size: var(--font-size-xs);
+    text-align: end;
+  }
+
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heat-cell {
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="container">
+
+<a class="skip-link" href="#main-content">Skip to comparison</a>
+<header class="app-header">
+  <div class="title-block">
+    <h1>LLM Benchmark Atlas</h1>
+    <p>API cost, coding, reasoning, and medical performance in one relative heatmap.</p>
+  </div>
+  <div class="header-actions">
+    <span id="freshness-badge" class="badge freshness">Loading dataset…</span>
+    <button id="add-model" class="btn btn-primary" type="button">Add model</button>
+  </div>
+</header>
+
+<main id="main-content">
+  <section class="card control-panel" aria-label="Comparison controls">
+    <div class="control-grid">
+      <div>
+        <div class="control-group">
+          <span class="control-label">Hosting and provider</span>
+          <div class="filter-pills" role="group" aria-label="Model filters">
+            <button class="btn btn-sm" type="button" data-filter="all" aria-pressed="true">All Models</button>
+            <button class="btn btn-sm" type="button" data-filter="ollama" aria-pressed="false">Ollama Cloud Only</button>
+            <button class="btn btn-sm" type="button" data-filter="anthropic" aria-pressed="false">Anthropic</button>
+            <button class="btn btn-sm" type="button" data-filter="openai" aria-pressed="false">OpenAI</button>
+          </div>
+          <details class="column-picker">
+            <summary id="column-summary">Columns · 6/6</summary>
+            <div id="column-options" class="column-options"></div>
+          </details>
+        </div>
+        <div class="control-group">
+          <span class="control-label">Current view</span>
+          <div class="button-group">
+            <button id="export-csv" class="btn btn-sm" type="button">Export CSV</button>
+            <button id="export-json" class="btn btn-sm" type="button">Export JSON</button>
+            <button id="reset-local" class="btn btn-sm btn-ghost" type="button">Reset local changes</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <span class="priority-label">Workload priorities</span>
+        <div class="priority-grid">
+          <div class="priority-control">
+            <label for="weight-cost">Cost <output id="weight-cost-output" for="weight-cost">25</output></label>
+            <input id="weight-cost" type="range" min="0" max="100" value="25" step="1">
+          </div>
+          <div class="priority-control">
+            <label for="weight-coding">Coding <output id="weight-coding-output" for="weight-coding">25</output></label>
+            <input id="weight-coding" type="range" min="0" max="100" value="25" step="1">
+          </div>
+          <div class="priority-control">
+            <label for="weight-reasoning">Reasoning <output id="weight-reasoning-output" for="weight-reasoning">25</output></label>
+            <input id="weight-reasoning" type="range" min="0" max="100" value="25" step="1">
+          </div>
+          <div class="priority-control">
+            <label for="weight-medical">Medical <output id="weight-medical-output" for="weight-medical">25</output></label>
+            <input id="weight-medical" type="range" min="0" max="100" value="25" step="1">
+          </div>
+        </div>
+        <label class="sort-label" for="sort-fit">
+          <input id="sort-fit" type="checkbox">
+          Rank columns by weighted fit
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <div id="error-state" class="alert alert-destructive error-state" role="alert" hidden>
+    <div>
+      <div class="alert-title">The dataset could not be loaded</div>
+      <div id="error-message">Check data/models.json, then retry.</div>
+      <button id="retry-load" class="btn btn-sm" type="button">Retry</button>
+    </div>
+  </div>
+
+  <div id="loading-state" class="card loading-state" role="status">Loading the latest committed benchmark data…</div>
+
+  <section id="table-section" class="table-section" aria-labelledby="comparison-title" hidden>
+    <div class="table-heading">
+      <h2 id="comparison-title">Model comparison</h2>
+      <p id="visible-count">6 models · heatmaps use visible values</p>
+    </div>
+    <div class="table-shell">
+      <div class="table-scroll">
+        <table id="benchmark-table" class="table benchmark-table" data-density="compact">
+          <caption class="sr-only">Rows are benchmark metrics. Columns are language models. Green is best, yellow is midpoint, and red is worst among visible non-null values.</caption>
+        </table>
+      </div>
+    </div>
+    <p class="table-note">▲ best · ▼ worst · — not available. Scores compare only the columns currently shown. Select a model name to add a local override.</p>
+  </section>
+
+  <div id="status-region" class="status-region" role="status" aria-live="polite"></div>
+  <noscript><div class="alert alert-warning">Enable JavaScript to load and compare data/models.json.</div></noscript>
+</main>
+
+<footer class="foot">
+  <div>Daily updates are scheduled for 08:00 UTC. Seed values retain the supplied specification; source failures never erase cached scores.</div>
+  <nav class="sources" aria-label="Data sources">
+    <a href="https://artificialanalysis.ai" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>
+    <a href="https://ollama.com" target="_blank" rel="noopener noreferrer">Ollama</a>
+    <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">OpenRouter</a>
+  </nav>
+</footer>
+
+<dialog id="model-dialog" aria-labelledby="dialog-title">
+  <form id="model-form" class="dialog-form" novalidate>
+    <div class="dialog-header">
+      <div>
+        <h2 id="dialog-title">Add a hypothetical model</h2>
+        <p>Saved only in this browser. Leave unknown metrics blank.</p>
+      </div>
+      <button id="close-dialog" class="btn btn-sm btn-ghost" type="button" aria-label="Close model editor">Close</button>
+    </div>
+    <input id="model-id" type="hidden">
+    <div class="form-grid">
+      <div class="field">
+        <label for="model-name">Model name</label>
+        <input id="model-name" name="model_name" type="text" required autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="model-provider">Provider</label>
+        <input id="model-provider" name="provider" type="text" required autocomplete="organization">
+      </div>
+      <div class="field">
+        <label for="model-effort">Effort</label>
+        <select id="model-effort" name="effort">
+          <option value="max">max</option>
+          <option value="high">high</option>
+          <option value="medium">medium</option>
+          <option value="low">low</option>
+        </select>
+      </div>
+      <div class="field">
+        <fieldset>
+          <legend>Hosting</legend>
+          <div class="hosting-options">
+            <label class="hosting-option"><input name="hosting" type="checkbox" value="API" checked> API</label>
+            <label class="hosting-option"><input name="hosting" type="checkbox" value="Ollama Cloud"> Ollama Cloud</label>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+    <fieldset class="metrics-fieldset">
+      <legend>Metric values</legend>
+      <div id="metric-inputs" class="metric-inputs"></div>
+    </fieldset>
+    <div id="form-error" class="form-error" role="alert"></div>
+    <div class="dialog-actions">
+      <button id="delete-model" class="btn delete-action" type="button" hidden>Delete model</button>
+      <button id="cancel-dialog" class="btn" type="button">Cancel</button>
+      <button class="btn btn-primary" type="submit">Save locally</button>
+    </div>
+  </form>
+</dialog>
+
+</div>
+<script id="embedded-data" type="application/json">{"last_updated":"2026-12-12T23:03:09Z","sources":["https://artificialanalysis.ai","https://ollama.com","https://openrouter.ai"],"metrics":[{"id":"input_price","label":"Input / 1M","category":"Pricing & Efficiency","unit":"$","higher_is_better":false,"weight_group":"cost"},{"id":"output_price","label":"Output / 1M","category":"Pricing & Efficiency","unit":"$","higher_is_better":false,"weight_group":"cost"},{"id":"cost_per_task","label":"Cost / Task","category":"Pricing & Efficiency","unit":"$","higher_is_better":false,"weight_group":"cost"},{"id":"intelligence_index","label":"Intel. Index","category":"Pricing & Efficiency","unit":"score","higher_is_better":true,"weight_group":"reasoning"},{"id":"terminal_bench","label":"Terminal-Bench 4.1","category":"Coding & Reasoning","unit":"%","higher_is_better":true,"weight_group":"coding"},{"id":"frontier_code","label":"FrontierCode 2.0","category":"Coding & Reasoning","unit":"%","higher_is_better":true,"weight_group":"coding"},{"id":"critpt_v2","label":"CritPt v2","category":"Coding & Reasoning","unit":"%","higher_is_better":true,"weight_group":"reasoning"},{"id":"hle_diamond","label":"HLE-Diamond","category":"Coding & Reasoning","unit":"%","higher_is_better":true,"weight_group":"reasoning"},{"id":"tb_science","label":"TB-Science","category":"Coding & Reasoning","unit":"%","higher_is_better":true,"weight_group":"reasoning"},{"id":"aa_healthcare","label":"AA Healthcare Index","category":"Healthcare & Medical","unit":"score","higher_is_better":true,"weight_group":"medical"},{"id":"healthbench_prof","label":"HealthBench Prof.","category":"Healthcare & Medical","unit":"%","higher_is_better":true,"weight_group":"medical"},{"id":"healthbench_adj","label":"HealthBench (Len-Adj)","category":"Healthcare & Medical","unit":"%","higher_is_better":true,"weight_group":"medical"}],"models":[{"id":"claude-fable-5.2","name":"Claude Fable 5.2","provider":"Anthropic","hosting":["API"],"effort":"max","values":{"input_price":8.0,"output_price":40.0,"cost_per_task":26.54,"intelligence_index":65,"terminal_bench":65.8,"frontier_code":48.8,"critpt_v2":86.3,"hle_diamond":80.2,"tb_science":74.6,"aa_healthcare":65,"healthbench_prof":67.7,"healthbench_adj":59.6}},{"id":"gpt-6.3-astra","name":"GPT-6.3 Astra","provider":"OpenAI","hosting":["API"],"effort":"max","values":{"input_price":8.0,"output_price":40.0,"cost_per_task":6.13,"intelligence_index":64,"terminal_bench":67.3,"frontier_code":48.4,"critpt_v2":84.0,"hle_diamond":74.6,"tb_science":78.9,"aa_healthcare":null,"healthbench_prof":null,"healthbench_adj":null}},{"id":"claude-opus-5.5","name":"Claude Opus 5.5","provider":"Anthropic","hosting":["API"],"effort":"max","values":{"input_price":4.0,"output_price":20.0,"cost_per_task":10.04,"intelligence_index":59,"terminal_bench":65.8,"frontier_code":46.9,"critpt_v2":null,"hle_diamond":67.7,"tb_science":63.3,"aa_healthcare":58,"healthbench_prof":65.6,"healthbench_adj":60.6}},{"id":"claude-sonnet-5.5","name":"Claude Sonnet 5.5","provider":"Anthropic","hosting":["API"],"effort":"max","values":{"input_price":2.0,"output_price":10.0,"cost_per_task":10.02,"intelligence_index":55,"terminal_bench":63.9,"frontier_code":41.9,"critpt_v2":null,"hle_diamond":null,"tb_science":null,"aa_healthcare":54,"healthbench_prof":69.2,"healthbench_adj":62.1}},{"id":"kimi-k3.1-pro","name":"Kimi K3.1 Pro","provider":"Moonshot","hosting":["Ollama Cloud","API"],"effort":"max","values":{"input_price":2.0,"output_price":10.0,"cost_per_task":3.68,"intelligence_index":47,"terminal_bench":68.2,"frontier_code":25.5,"critpt_v2":49.5,"hle_diamond":37.3,"tb_science":34.3,"aa_healthcare":null,"healthbench_prof":57.6,"healthbench_adj":null}},{"id":"ds-v4.1-flash-1017","name":"DS V4.1 Flash 1017","provider":"DeepSeek","hosting":["Ollama Cloud","API"],"effort":"max","values":{"input_price":0.15,"output_price":0.6,"cost_per_task":0.6,"intelligence_index":32,"terminal_bench":32.3,"frontier_code":28.2,"critpt_v2":25.0,"hle_diamond":25.3,"tb_science":12.9,"aa_healthcare":41,"healthbench_prof":null,"healthbench_adj":null}}]}</script>
+<script>(function () {
+  "use strict";
+
+  const STORAGE_KEY = "llm-benchmark-dashboard:v1";
+  const GROUPS = ["cost", "coding", "reasoning", "medical"];
+  const state = {
+    data: null,
+    visibleIds: new Set(),
+    weights: { cost: 25, coding: 25, reasoning: 25, medical: 25 },
+    sortByFit: false,
+    local: { overrides: {}, custom: [] },
+    editingId: null,
+  };
+
+  function isFiniteNumber(value) {
+    return typeof value === "number" && Number.isFinite(value);
+  }
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function normalize(value, values, higherIsBetter = true) {
+    const valid = values.filter(isFiniteNumber);
+    if (!isFiniteNumber(value) || valid.length === 0) return null;
+    const min = Math.min(...valid);
+    const max = Math.max(...valid);
+    if (min === max) return 0.5;
+    const score = (value - min) / (max - min);
+    return higherIsBetter ? score : 1 - score;
+  }
+
+  function metricValues(models, metricId) {
+    return models.map((model) => model.values[metricId]).filter(isFiniteNumber);
+  }
+
+  function groupScore(model, models, metrics, group) {
+    const groupMetrics = metrics.filter((metric) => metric.weight_group === group);
+    const scores = groupMetrics.map((metric) => {
+      const value = model.values[metric.id];
+      return normalize(value, metricValues(models, metric.id), metric.higher_is_better);
+    }).filter(isFiniteNumber);
+    if (!scores.length) return null;
+    return scores.reduce((sum, score) => sum + score, 0) / scores.length;
+  }
+
+  function weightedFit(model, models, metrics, weights) {
+    let weightedTotal = 0;
+    let availableWeight = 0;
+    GROUPS.forEach((group) => {
+      const score = groupScore(model, models, metrics, group);
+      const weight = Math.max(0, Number(weights[group]) || 0);
+      if (score !== null && weight > 0) {
+        weightedTotal += score * weight;
+        availableWeight += weight;
+      }
+    });
+    return availableWeight ? (weightedTotal / availableWeight) * 100 : null;
+  }
+
+  function parseHex(value) {
+    const match = value.trim().match(/^#([\da-f]{6})$/i);
+    if (!match) throw new Error("Heatmap colour tokens must be six-digit hex values.");
+    return [0, 2, 4].map((offset) => parseInt(match[1].slice(offset, offset + 2), 16));
+  }
+
+  function mixColour(start, end, amount) {
+    return start.map((channel, index) => Math.round(channel + (end[index] - channel) * amount));
+  }
+
+  function heatColour(score, palette, foreground = false) {
+    const suffix = foreground ? "Fg" : "Bg";
+    const worst = palette[`worst${suffix}`];
+    const mid = palette[`mid${suffix}`];
+    const best = palette[`best${suffix}`];
+    const channels = score <= 0.5
+      ? mixColour(worst, mid, score * 2)
+      : mixColour(mid, best, (score - 0.5) * 2);
+    return `rgb(${channels.join(", ")})`;
+  }
+
+  function formatValue(metric, value) {
+    if (!isFiniteNumber(value)) return "—";
+    if (metric.unit === "$") {
+      const digits = Math.abs(value) < 1 ? 2 : 2;
+      return `$${value.toFixed(digits)}`;
+    }
+    if (metric.unit === "%") return `${value.toFixed(1)}%`;
+    return Number.isInteger(value) ? String(value) : value.toFixed(1);
+  }
+
+  function escapeHtml(value) {
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  function csvCell(value) {
+    const text = value === null || value === undefined ? "" : String(value);
+    return `"${text.replaceAll('"', '""')}"`;
+  }
+
+  function slugify(value) {
+    return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "custom-model";
+  }
+
+  function loadLocal() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object") {
+        state.local.overrides = saved.overrides && typeof saved.overrides === "object" ? saved.overrides : {};
+        state.local.custom = Array.isArray(saved.custom) ? saved.custom : [];
+      }
+    } catch (error) {
+      console.warn("Ignoring invalid local dashboard state.", error);
+    }
+  }
+
+  function saveLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.local));
+      return true;
+    } catch (error) {
+      console.warn("Persistent local storage is unavailable; using session state only.", error);
+      return false;
+    }
+  }
+
+  function mergedModels() {
+    const base = state.data.models.map((model) => {
+      const override = state.local.overrides[model.id];
+      return override ? { ...model, ...override, values: { ...model.values, ...override.values } } : model;
+    });
+    return [...base, ...state.local.custom];
+  }
+
+  function visibleModels() {
+    const models = mergedModels().filter((model) => state.visibleIds.has(model.id));
+    if (state.sortByFit) {
+      return models.sort((a, b) => {
+        const aFit = weightedFit(a, models, state.data.metrics, state.weights);
+        const bFit = weightedFit(b, models, state.data.metrics, state.weights);
+        return (bFit ?? -1) - (aFit ?? -1) || a.name.localeCompare(b.name);
+      });
+    }
+    return models;
+  }
+
+  function announce(message) {
+    document.getElementById("status-region").textContent = message;
+  }
+
+  function setFilter(filter) {
+    const models = mergedModels();
+    let ids = models.map((model) => model.id);
+    if (filter === "ollama") ids = models.filter((model) => model.hosting.includes("Ollama Cloud")).map((model) => model.id);
+    if (filter === "anthropic") ids = models.filter((model) => model.provider === "Anthropic").map((model) => model.id);
+    if (filter === "openai") ids = models.filter((model) => model.provider === "OpenAI").map((model) => model.id);
+    state.visibleIds = new Set(ids);
+    render();
+  }
+
+  function updateFilterControls() {
+    const allModels = mergedModels();
+    const allIds = allModels.map((model) => model.id);
+    const isAll = state.visibleIds.size === allIds.length && allIds.every((id) => state.visibleIds.has(id));
+    const matches = (predicate) => {
+      const expected = allModels.filter(predicate).map((model) => model.id);
+      return expected.length === state.visibleIds.size && expected.every((id) => state.visibleIds.has(id));
+    };
+    const active = isAll ? "all"
+      : matches((model) => model.hosting.includes("Ollama Cloud")) ? "ollama"
+        : matches((model) => model.provider === "Anthropic") ? "anthropic"
+          : matches((model) => model.provider === "OpenAI") ? "openai" : "";
+    document.querySelectorAll("[data-filter]").forEach((button) => {
+      button.setAttribute("aria-pressed", String(button.dataset.filter === active));
+    });
+    const picker = document.getElementById("column-options");
+    picker.replaceChildren();
+    allModels.forEach((model) => {
+      const label = document.createElement("label");
+      label.className = "check-label";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.checked = state.visibleIds.has(model.id);
+      input.setAttribute("aria-label", `Show ${model.name}`);
+      input.addEventListener("change", () => {
+        if (input.checked) state.visibleIds.add(model.id);
+        else state.visibleIds.delete(model.id);
+        render();
+      });
+      label.append(input, document.createTextNode(model.name));
+      picker.append(label);
+    });
+    document.getElementById("column-summary").textContent = `Columns · ${state.visibleIds.size}/${allModels.length}`;
+  }
+
+  function getPalette() {
+    const styles = getComputedStyle(document.documentElement);
+    const palette = {};
+    ["bestBg", "bestFg", "midBg", "midFg", "worstBg", "worstFg"].forEach((key) => {
+      const token = `--heatmap-${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
+      palette[key] = parseHex(styles.getPropertyValue(token));
+    });
+    return palette;
+  }
+
+  function makeHeatCell(metric, model, models, palette) {
+    const cell = document.createElement("td");
+    cell.className = "heat-cell num";
+    const value = model.values[metric.id];
+    if (!isFiniteNumber(value)) {
+      cell.classList.add("empty-cell");
+      cell.textContent = "—";
+      cell.title = `${model.name}: ${metric.label} not available`;
+      const missing = document.createElement("span");
+      missing.className = "sr-only";
+      missing.textContent = "Not available";
+      cell.append(missing);
+      return cell;
+    }
+    const values = metricValues(models, metric.id);
+    const score = normalize(value, values, metric.higher_is_better);
+    cell.style.backgroundColor = heatColour(score, palette);
+    cell.style.color = heatColour(score, palette, true);
+    cell.textContent = formatValue(metric, value);
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    if (values.length > 1 && min !== max) {
+      if (score === 1) cell.dataset.rank = "best";
+      if (score === 0) cell.dataset.rank = "worst";
+    }
+    const direction = metric.higher_is_better ? "Higher is better" : "Lower is better";
+    cell.title = `${model.name}: ${formatValue(metric, value)}. ${direction}. Relative score ${(score * 100).toFixed(0)} of 100.`;
+    return cell;
+  }
+
+  function renderTable() {
+    const models = visibleModels();
+    const metrics = state.data.metrics;
+    const palette = getPalette();
+    const table = document.getElementById("benchmark-table");
+    table.replaceChildren();
+
+    const colgroup = document.createElement("colgroup");
+    const metricCol = document.createElement("col");
+    metricCol.className = "metric-column";
+    colgroup.append(metricCol);
+    models.forEach(() => colgroup.append(document.createElement("col")));
+    table.append(colgroup);
+
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+    const metricHead = document.createElement("th");
+    metricHead.scope = "col";
+    metricHead.textContent = "Metric";
+    headerRow.append(metricHead);
+    models.forEach((model) => {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.className = "model-heading";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "model-edit";
+      edit.textContent = model.name;
+      edit.setAttribute("aria-label", `Edit ${model.name}`);
+      edit.addEventListener("click", () => openEditor(model.id));
+      const meta = document.createElement("span");
+      meta.className = "model-meta";
+      meta.textContent = model.provider;
+      const tags = document.createElement("span");
+      tags.className = "model-tags";
+      if (model.hosting.includes("Ollama Cloud")) {
+        const cloud = document.createElement("span");
+        cloud.className = "badge badge-outline";
+        cloud.textContent = "Cloud";
+        tags.append(cloud);
+      }
+      if (state.local.overrides[model.id] || model.id.startsWith("custom-")) {
+        const local = document.createElement("span");
+        local.className = "badge badge-info";
+        local.textContent = "Local";
+        tags.append(local);
+      }
+      th.append(edit, meta, tags);
+      headerRow.append(th);
+    });
+    thead.append(headerRow);
+    table.append(thead);
+
+    const fitBody = document.createElement("tbody");
+    const fitRow = document.createElement("tr");
+    fitRow.className = "fit-row";
+    const fitLabel = document.createElement("th");
+    fitLabel.scope = "row";
+    fitLabel.className = "metric-label";
+    fitLabel.innerHTML = '<span class="metric-name">Weighted Fit Score</span><span class="metric-unit">0–100 · visible columns</span>';
+    fitRow.append(fitLabel);
+    models.forEach((model) => {
+      const fit = weightedFit(model, models, metrics, state.weights);
+      const td = document.createElement("td");
+      td.className = "heat-cell num";
+      if (fit === null) {
+        td.classList.add("empty-cell");
+        td.textContent = "—";
+      } else {
+        const score = fit / 100;
+        td.style.backgroundColor = heatColour(score, palette);
+        td.style.color = heatColour(score, palette, true);
+        td.textContent = fit.toFixed(0);
+        td.title = `${model.name}: weighted fit ${fit.toFixed(1)} of 100`;
+      }
+      fitRow.append(td);
+    });
+    fitBody.append(fitRow);
+    table.append(fitBody);
+
+    if (!models.length) {
+      const emptyBody = document.createElement("tbody");
+      const row = document.createElement("tr");
+      const cell = document.createElement("td");
+      cell.colSpan = 2;
+      cell.className = "empty";
+      cell.innerHTML = '<span class="empty-title">No model columns selected</span><span>Select “All Models” or choose a column above.</span>';
+      row.append(cell);
+      emptyBody.append(row);
+      table.append(emptyBody);
+      return;
+    }
+
+    const categories = [...new Set(metrics.map((metric) => metric.category))];
+    categories.forEach((category) => {
+      const body = document.createElement("tbody");
+      const sectionRow = document.createElement("tr");
+      sectionRow.className = "section-row";
+      const sectionHead = document.createElement("th");
+      sectionHead.colSpan = models.length + 1;
+      sectionHead.scope = "rowgroup";
+      sectionHead.textContent = category;
+      sectionRow.append(sectionHead);
+      body.append(sectionRow);
+      metrics.filter((metric) => metric.category === category).forEach((metric) => {
+        const row = document.createElement("tr");
+        const label = document.createElement("th");
+        label.scope = "row";
+        label.className = "metric-label";
+        const name = document.createElement("span");
+        name.className = "metric-name";
+        name.textContent = metric.label;
+        const unit = document.createElement("span");
+        unit.className = "metric-unit";
+        unit.textContent = metric.unit === "$" ? "USD per 1M tokens" : metric.unit;
+        label.append(name, unit);
+        row.append(label);
+        models.forEach((model) => row.append(makeHeatCell(metric, model, models, palette)));
+        body.append(row);
+      });
+      table.append(body);
+    });
+  }
+
+  function renderFreshness() {
+    const badge = document.getElementById("freshness-badge");
+    const timestamp = state.data.last_updated;
+    const date = new Date(timestamp);
+    if (Number.isNaN(date.getTime())) {
+      badge.textContent = "Update time unavailable";
+      badge.className = "badge badge-warning freshness";
+      return;
+    }
+    const formatted = `${new Intl.DateTimeFormat("en-US", {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: "America/New_York",
+    }).format(date)} ET`;
+    const ageHours = (Date.now() - date.getTime()) / 3600000;
+    badge.textContent = `${ageHours > 48 ? "Stale · " : "Updated · "}${formatted}`;
+    badge.className = `badge ${ageHours > 48 ? "badge-warning" : "badge-success"} freshness`;
+    badge.title = `Dataset timestamp: ${timestamp}`;
+  }
+
+  function render() {
+    if (!state.data) return;
+    updateFilterControls();
+    renderTable();
+    renderFreshness();
+    const count = state.visibleIds.size;
+    document.getElementById("visible-count").textContent = `${count} model${count === 1 ? "" : "s"} · heatmaps use visible values`;
+  }
+
+  function openEditor(modelId = null) {
+    state.editingId = modelId;
+    const model = modelId ? mergedModels().find((item) => item.id === modelId) : null;
+    const dialog = document.getElementById("model-dialog");
+    const form = document.getElementById("model-form");
+    form.reset();
+    document.getElementById("form-error").textContent = "";
+    document.getElementById("dialog-title").textContent = model ? `Edit ${model.name}` : "Add a hypothetical model";
+    document.getElementById("model-id").value = model?.id || "";
+    document.getElementById("model-name").value = model?.name || "";
+    document.getElementById("model-provider").value = model?.provider || "";
+    document.getElementById("model-effort").value = model?.effort || "max";
+    document.querySelectorAll('input[name="hosting"]').forEach((input) => {
+      input.checked = model ? model.hosting.includes(input.value) : input.value === "API";
+    });
+    state.data.metrics.forEach((metric) => {
+      document.getElementById(`input-${metric.id}`).value = model?.values[metric.id] ?? "";
+    });
+    const deleteButton = document.getElementById("delete-model");
+    deleteButton.hidden = !model?.id.startsWith("custom-");
+    dialog.showModal();
+    document.getElementById("model-name").focus();
+  }
+
+  function validateModelForm() {
+    const name = document.getElementById("model-name").value.trim();
+    const provider = document.getElementById("model-provider").value.trim();
+    if (!name) return "Enter a model name.";
+    if (!provider) return "Enter a provider.";
+    const hosting = [...document.querySelectorAll('input[name="hosting"]:checked')].map((input) => input.value);
+    if (!hosting.length) return "Select at least one hosting option.";
+    for (const metric of state.data.metrics) {
+      const raw = document.getElementById(`input-${metric.id}`).value.trim();
+      if (!raw) continue;
+      const value = Number(raw);
+      if (!Number.isFinite(value) || value < 0) return `${metric.label} must be zero or greater.`;
+      if (metric.unit === "%" && value > 100) return `${metric.label} must be between 0 and 100.`;
+      if (metric.unit === "score" && value > 100) return `${metric.label} must be between 0 and 100.`;
+    }
+    return "";
+  }
+
+  function saveModel(event) {
+    event.preventDefault();
+    const error = validateModelForm();
+    document.getElementById("form-error").textContent = error;
+    if (error) return;
+    const existingId = document.getElementById("model-id").value;
+    const name = document.getElementById("model-name").value.trim();
+    const id = existingId || `custom-${slugify(name)}-${Date.now().toString(36)}`;
+    const values = {};
+    state.data.metrics.forEach((metric) => {
+      const raw = document.getElementById(`input-${metric.id}`).value.trim();
+      values[metric.id] = raw ? Number(raw) : null;
+    });
+    const model = {
+      id,
+      name,
+      provider: document.getElementById("model-provider").value.trim(),
+      hosting: [...document.querySelectorAll('input[name="hosting"]:checked')].map((input) => input.value),
+      effort: document.getElementById("model-effort").value,
+      values,
+    };
+    if (existingId?.startsWith("custom-")) {
+      const index = state.local.custom.findIndex((item) => item.id === existingId);
+      if (index >= 0) state.local.custom[index] = model;
+    } else if (existingId) {
+      state.local.overrides[existingId] = model;
+    } else {
+      state.local.custom.push(model);
+    }
+    state.visibleIds.add(id);
+    const persisted = saveLocal();
+    document.getElementById("model-dialog").close();
+    render();
+    announce(persisted
+      ? `${name} saved locally. Export JSON to keep a copy.`
+      : `${name} saved for this session only. Persistent local storage is unavailable; export JSON to keep a copy.`);
+  }
+
+  function deleteCustomModel() {
+    const id = document.getElementById("model-id").value;
+    const model = state.local.custom.find((item) => item.id === id);
+    if (!model) return;
+    if (!window.confirm(`Delete ${model.name} from this browser?`)) return;
+    state.local.custom = state.local.custom.filter((item) => item.id !== id);
+    state.visibleIds.delete(id);
+    saveLocal();
+    document.getElementById("model-dialog").close();
+    render();
+    announce(`${model.name} deleted.`);
+  }
+
+  function resetLocalChanges() {
+    if (!Object.keys(state.local.overrides).length && !state.local.custom.length) {
+      announce("There are no local changes to reset.");
+      return;
+    }
+    if (!window.confirm("Reset every local model edit and added model?")) return;
+    state.local = { overrides: {}, custom: [] };
+    saveLocal();
+    state.visibleIds = new Set(state.data.models.map((model) => model.id));
+    render();
+    announce("Local changes reset.");
+  }
+
+  function downloadFile(filename, content, type) {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function exportJson() {
+    const models = visibleModels();
+    const exportData = {
+      exported_at: new Date().toISOString(),
+      source_last_updated: state.data.last_updated,
+      weights: state.weights,
+      metrics: state.data.metrics,
+      models: models.map((model) => ({
+        ...model,
+        weighted_fit: weightedFit(model, models, state.data.metrics, state.weights),
+      })),
+    };
+    downloadFile("llm-benchmark-view.json", `${JSON.stringify(exportData, null, 2)}\n`, "application/json");
+    announce("JSON export downloaded.");
+  }
+
+  function exportCsv() {
+    const models = visibleModels();
+    const rows = [["Metric", "Category", "Unit", ...models.map((model) => model.name)]];
+    rows.push(["Weighted Fit Score", "Priority", "0–100", ...models.map((model) => {
+      const fit = weightedFit(model, models, state.data.metrics, state.weights);
+      return fit === null ? "" : fit.toFixed(1);
+    })]);
+    state.data.metrics.forEach((metric) => {
+      rows.push([metric.label, metric.category, metric.unit, ...models.map((model) => model.values[metric.id])]);
+    });
+    const csv = `\uFEFF${rows.map((row) => row.map(csvCell).join(",")).join("\r\n")}\r\n`;
+    downloadFile("llm-benchmark-view.csv", csv, "text/csv;charset=utf-8");
+    announce("CSV export downloaded.");
+  }
+
+  function buildMetricInputs() {
+    const container = document.getElementById("metric-inputs");
+    state.data.metrics.forEach((metric) => {
+      const field = document.createElement("div");
+      field.className = "field";
+      const label = document.createElement("label");
+      label.htmlFor = `input-${metric.id}`;
+      label.textContent = `${metric.label} (${metric.unit})`;
+      const input = document.createElement("input");
+      input.id = `input-${metric.id}`;
+      input.name = metric.id;
+      input.type = "number";
+      input.min = "0";
+      if (metric.unit === "%" || metric.unit === "score") input.max = "100";
+      input.step = metric.unit === "$" ? "0.01" : "0.1";
+      input.inputMode = "decimal";
+      field.append(label, input);
+      container.append(field);
+    });
+  }
+
+  function bindControls() {
+    document.querySelectorAll("[data-filter]").forEach((button) => {
+      button.addEventListener("click", () => setFilter(button.dataset.filter));
+    });
+    GROUPS.forEach((group) => {
+      const slider = document.getElementById(`weight-${group}`);
+      slider.addEventListener("input", () => {
+        state.weights[group] = Number(slider.value);
+        document.getElementById(`weight-${group}-output`).textContent = slider.value;
+        renderTable();
+      });
+    });
+    document.getElementById("sort-fit").addEventListener("change", (event) => {
+      state.sortByFit = event.target.checked;
+      render();
+    });
+    document.getElementById("add-model").addEventListener("click", () => openEditor());
+    document.getElementById("model-form").addEventListener("submit", saveModel);
+    document.getElementById("close-dialog").addEventListener("click", () => document.getElementById("model-dialog").close());
+    document.getElementById("cancel-dialog").addEventListener("click", () => document.getElementById("model-dialog").close());
+    document.getElementById("delete-model").addEventListener("click", deleteCustomModel);
+    document.getElementById("reset-local").addEventListener("click", resetLocalChanges);
+    document.getElementById("export-json").addEventListener("click", exportJson);
+    document.getElementById("export-csv").addEventListener("click", exportCsv);
+    document.getElementById("retry-load").addEventListener("click", loadData);
+  }
+
+  async function loadData() {
+    const loading = document.getElementById("loading-state");
+    const error = document.getElementById("error-state");
+    const tableSection = document.getElementById("table-section");
+    loading.hidden = false;
+    error.hidden = true;
+    tableSection.hidden = true;
+    try {
+      let data;
+      try {
+        const response = await fetch("data/models.json", { cache: "no-store" });
+        if (!response.ok) throw new Error(`Dataset request returned ${response.status}.`);
+        data = await response.json();
+      } catch (fetchError) {
+        const embedded = document.getElementById("embedded-data");
+        if (!embedded || !["file:", "about:"].includes(location.protocol)) throw fetchError;
+        data = JSON.parse(embedded.textContent);
+      }
+      if (!data || !Array.isArray(data.models) || !Array.isArray(data.metrics) || !data.models.length) {
+        throw new Error("The dataset does not contain the required models and metrics arrays.");
+      }
+      state.data = data;
+      loadLocal();
+      state.visibleIds = new Set(mergedModels().map((model) => model.id));
+      buildMetricInputs();
+      render();
+      loading.hidden = true;
+      tableSection.hidden = false;
+      announce(`Loaded ${state.data.models.length} published models.`);
+    } catch (loadError) {
+      loading.hidden = true;
+      error.hidden = false;
+      document.getElementById("error-message").textContent = `${loadError.message} Check data/models.json, then retry.`;
+    }
+  }
+
+  function init() {
+    bindControls();
+    loadData();
+  }
+
+  const api = { normalize, weightedFit, groupScore, formatValue, csvCell, heatColour, parseHex };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+  }
+})();
+</script>
+</body>
+</html>
