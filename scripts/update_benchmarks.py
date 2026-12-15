@@ -18,6 +18,8 @@ from typing import Any, Mapping
 from bs4 import BeautifulSoup
 import requests
 
+from discovery import discover_new_models
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "data" / "models.json"
 AA_BASE_URL = "https://artificialanalysis.ai/api/v2"
@@ -181,6 +183,23 @@ def validate_dataset(data: Any) -> None:
             isinstance(item, str) and item for item in model["hosting"]
         ):
             raise ValueError(f"{model['id']} hosting must be a string list")
+        discovery = model.get("discovery")
+        if discovery is not None:
+            if not isinstance(discovery, dict):
+                raise ValueError(f"{model['id']} discovery must be an object")
+            for key in (
+                "family",
+                "version",
+                "openrouter",
+                "artificial_analysis",
+                "discovered_at",
+            ):
+                if not isinstance(discovery.get(key), str) or not discovery[key]:
+                    raise ValueError(f"{model['id']} discovery.{key} must be text")
+            try:
+                datetime.fromisoformat(discovery["discovered_at"].replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise ValueError(f"{model['id']} discovery timestamp is invalid") from exc
         if not isinstance(model["values"], dict):
             raise ValueError(f"{model['id']} values must be an object")
         if set(model["values"]) != set(metrics):
@@ -368,7 +387,7 @@ def run(
     environ: Mapping[str, str] | None = None,
     now: datetime | None = None,
 ) -> bool:
-    """Refresh the file. Return True only when metric data changed."""
+    """Refresh the file. Return True only when model or metric data changed."""
     env = os.environ if environ is None else environ
     path = Path(data_path)
     with path.open(encoding="utf-8") as handle:
@@ -408,9 +427,27 @@ def run(
         print("Artificial Analysis skipped: ARTIFICIAL_ANALYSIS_API_KEY is not set")
         artificial_analysis = {}
 
+    additions = discover_new_models(
+        data,
+        openrouter,
+        artificial_analysis,
+        MODEL_SOURCES,
+        now or datetime.now(timezone.utc),
+    )
+    if additions:
+        data["models"].extend(additions)
+        print("Discovered new models: " + ", ".join(model["id"] for model in additions))
+
     changed: list[str] = []
     for model in data["models"]:
         source = MODEL_SOURCES.get(model["id"])
+        discovery = model.get("discovery")
+        if source is None and discovery:
+            source = {
+                "aa": discovery["artificial_analysis"],
+                "openrouter": discovery["openrouter"],
+                "ollama": None,
+            }
         if source is None:
             print(f"warning: no source mapping for {model['id']}", file=sys.stderr)
             continue
@@ -431,19 +468,23 @@ def run(
             else:
                 changed.extend(apply_values(data, model, ollama))
 
-    net_changes = [
-        f"{model['id']}.{metric_id}"
-        for model, original_model in zip(data["models"], original["models"])
-        for metric_id, value in model["values"].items()
-        if value != original_model["values"][metric_id]
-    ]
+    original_models = {model["id"]: model for model in original["models"]}
+    net_changes: list[str] = []
+    for model in data["models"]:
+        original_model = original_models.get(model["id"])
+        if original_model is None:
+            net_changes.append(f"model:{model['id']}")
+            continue
+        for metric_id, value in model["values"].items():
+            if value != original_model["values"][metric_id]:
+                net_changes.append(f"{model['id']}.{metric_id}")
     if not net_changes:
-        print("No metric values changed; dataset left untouched")
+        print("No model or metric values changed; dataset left untouched")
         return False
     data["last_updated"] = utc_timestamp(now)
     validate_dataset(data)
     atomic_write(path, data)
-    print(f"Updated {len(net_changes)} metric values: {', '.join(net_changes)}")
+    print(f"Updated {len(net_changes)} model/metric changes: {', '.join(net_changes)}")
     return True
 
 
