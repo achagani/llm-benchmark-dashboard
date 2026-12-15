@@ -38,6 +38,8 @@ python scripts/update_benchmarks.py
 
 The updater validates values and schema, preserves cached values when upstream data is missing, and writes atomically. `last_updated` changes only when model data changes.
 
+It also discovers newer versions within the existing model families. A new model requires an exact OpenRouter ID, valid input/output prices, and an exact Artificial Analysis benchmark record. Only the newest valid candidate per family is added. Existing models are never deleted. Without an Artificial Analysis key, ordinary updates continue but new-model discovery stays closed.
+
 ## Rebuild the HTML
 
 `index.html` is generated and committed so GitHub Pages needs no build step. After editing `assets/app.js`, `assets/dashboard.css`, or the page shell, rebuild it:
@@ -72,6 +74,7 @@ The daily workflow commits only a changed `data/models.json`. The deployment wor
 - `assets/dashboard.css` — project layout using shared design tokens.
 - `data/models.json` — versioned dataset.
 - `scripts/update_benchmarks.py` — conservative ingestion and validation.
+- `scripts/discovery.py` — exact-ID, same-family new-version discovery.
 - `scripts/build_dashboard.py` — shared-kit HTML renderer.
 - `.github/workflows/daily-update.yml` — scheduled data update.
 - `.github/workflows/deploy-pages.yml` — GitHub Pages deployment.
