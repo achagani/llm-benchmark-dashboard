@@ -2,7 +2,7 @@
 
 A static, transposed heatmap for LLM pricing, coding, reasoning, and medical benchmarks. GitHub Actions refreshes `data/models.json` every day at 08:00 UTC. GitHub Pages serves the committed page without a database or server runtime.
 
-![LLM Benchmark Atlas showing six models across 12 pricing, coding, reasoning, and medical metrics](assets/dashboard-preview.png)
+![LLM Benchmark Atlas showing tracked models across 12 pricing, coding, reasoning, and medical metrics](assets/dashboard-preview.png)
 
 ## Run locally
 

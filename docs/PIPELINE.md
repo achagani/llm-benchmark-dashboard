@@ -6,7 +6,7 @@
 
 - **Artificial Analysis:** `GET https://artificialanalysis.ai/api/v2/language/models`, authenticated with the `x-api-key` header from `ARTIFICIAL_ANALYSIS_API_KEY`. The script follows the documented pagination fields. The full evaluation set requires a Pro or Commercial key. Without a key, all Artificial Analysis fields stay unchanged.
 - **OpenRouter:** `GET https://openrouter.ai/api/v1/models`. No key is required for the public catalogue. Prompt and completion prices are converted from dollars per token to dollars per million tokens. Exact IDs are matched; fuzzy name matching is not used.
-- **Ollama:** configured model pages under `https://ollama.com/library/`. BeautifulSoup extracts the text, and a bounded parser reads only the `Cost /1M tokens` section. Both an input and output price must be present. Pages without that section, including non-cloud pages, produce no update.
+- **Ollama:** configured model pages under `https://ollama.com/library/`. BeautifulSoup extracts the text, and a bounded parser reads only the `Cost /1M tokens` section. Both an input and output price must be present. Pages without that section, including non-cloud pages, produce no update. When a page lists peak and off-peak pairs, the parser selects the off-peak pair, matching the existing dashboard pricing convention.
 
 Set `ARTIFICIAL_ANALYSIS_BASE_URL` or `OPENROUTER_URL` in a test environment to override the documented endpoints. `HTTP_TIMEOUT_SECONDS` controls the request timeout and defaults to 20 seconds.
 

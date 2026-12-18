@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-12T23:03:09Z",
+  "last_updated": "2026-12-18T17:24:47Z",
   "sources": [
     "https://artificialanalysis.ai",
     "https://ollama.com",
@@ -240,6 +240,30 @@
         "hle_diamond": 25.3,
         "tb_science": 12.9,
         "aa_healthcare": 41,
+        "healthbench_prof": null,
+        "healthbench_adj": null
+      }
+    },
+    {
+      "id": "ds-v4.1-flash-1214",
+      "name": "DS V4.1 Flash 1214",
+      "provider": "DeepSeek",
+      "hosting": [
+        "Ollama Cloud",
+        "API"
+      ],
+      "effort": "max",
+      "values": {
+        "input_price": 0.15,
+        "output_price": 0.6,
+        "cost_per_task": 0.97,
+        "intelligence_index": 38,
+        "terminal_bench": null,
+        "frontier_code": null,
+        "critpt_v2": null,
+        "hle_diamond": null,
+        "tb_science": null,
+        "aa_healthcare": null,
         "healthbench_prof": null,
         "healthbench_adj": null
       }

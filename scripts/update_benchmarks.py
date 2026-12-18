@@ -57,6 +57,11 @@ MODEL_SOURCES = {
         "openrouter": "deepseek/deepseek-v4.1-flash-1017",
         "ollama": "deepseek-v4.1-flash:1017-cloud",
     },
+    "ds-v4.1-flash-1214": {
+        "aa": "deepseek-v4-1-flash",
+        "openrouter": "deepseek/deepseek-v4.1-flash-1214",
+        "ollama": "deepseek-v4.1-flash:1214-cloud",
+    },
 }
 
 # (path inside an Artificial Analysis model row, multiplier)
