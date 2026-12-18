@@ -153,7 +153,7 @@ class DiscoveryTests(unittest.TestCase):
                 )
                 self.assertTrue(changed)
                 written = json.loads(path.read_text(encoding="utf-8"))
-                self.assertEqual(len(written["models"]), 7)
+                self.assertEqual(len(written["models"]), 8)
                 added = written["models"][-1]
                 self.assertEqual(added["id"], "deepseek-v4.2-flash")
                 self.assertEqual(added["values"]["input_price"], 0.2)

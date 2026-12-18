@@ -7,9 +7,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class ProjectTests(unittest.TestCase):
-    def test_seed_schema_and_six_models(self):
+    def test_seed_schema_and_seven_models(self):
         data = json.loads((ROOT / "data/models.json").read_text())
-        self.assertEqual(6, len(data["models"]))
+        self.assertEqual(7, len(data["models"]))
         self.assertEqual(12, len(data["metrics"]))
         metric_ids = {metric["id"] for metric in data["metrics"]}
         for model in data["models"]:
