@@ -27,6 +27,18 @@ class ProjectTests(unittest.TestCase):
         self.assertIn('id="embedded-data"', html)
         self.assertIn('id="benchmark-table"', html)
 
+    def test_embedded_data_matches_public_dataset(self):
+        html = (ROOT / "index.html").read_text()
+        match = re.search(
+            r'<script id="embedded-data" type="application/json">(.*?)</script>',
+            html,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(match)
+        embedded = json.loads(match.group(1))
+        public = json.loads((ROOT / "data/models.json").read_text())
+        self.assertEqual(public, embedded)
+
     def test_daily_and_pages_workflows_exist(self):
         daily = (ROOT / ".github/workflows/daily-update.yml").read_text()
         pages = (ROOT / ".github/workflows/deploy-pages.yml").read_text()
