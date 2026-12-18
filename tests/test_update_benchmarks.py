@@ -124,11 +124,23 @@ class UpdatePipelineTests(unittest.TestCase):
                 now=datetime(2026, 12, 13, 8, 0, tzinfo=timezone.utc),
             )
 
-    def test_seed_dataset_has_six_models_and_valid_schema(self):
+    def test_seed_dataset_has_seven_models_and_valid_schema(self):
         data = json.loads((ROOT / "data" / "models.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(data["models"]), 6)
+        self.assertEqual(len(data["models"]), 7)
         self.assertEqual(len(data["metrics"]), 12)
         updater.validate_dataset(data)
+
+    def test_deepseek_1214_has_exact_sources_and_verified_seed_values(self):
+        data = json.loads((ROOT / "data" / "models.json").read_text(encoding="utf-8"))
+        model = next(item for item in data["models"] if item["id"] == "ds-v4.1-flash-1214")
+        source = updater.MODEL_SOURCES[model["id"]]
+        self.assertEqual(source["openrouter"], "deepseek/deepseek-v4.1-flash-1214")
+        self.assertEqual(source["aa"], "deepseek-v4-1-flash")
+        self.assertEqual(source["ollama"], "deepseek-v4.1-flash:1214-cloud")
+        self.assertEqual(model["values"]["input_price"], 0.15)
+        self.assertEqual(model["values"]["output_price"], 0.6)
+        self.assertEqual(model["values"]["cost_per_task"], 0.97)
+        self.assertEqual(model["values"]["intelligence_index"], 38)
 
     def test_upstream_failures_preserve_every_cached_value_and_file_bytes(self):
         before = self.path.read_bytes()
@@ -296,13 +308,13 @@ class UpdatePipelineTests(unittest.TestCase):
         )
         self.assertEqual(result["openrouter/auto"]["input_price"], -1_000_000)
 
-    def test_ollama_parser_accepts_peak_labels_and_ignores_cached_price(self):
+    def test_ollama_parser_uses_off_peak_prices_when_available(self):
         html = """
         <main>Cloud Cost /1M tokens Peak Off-Peak
-        $0.30 input $0.006 cached $1.20 output Context 1M tokens</main>
+        $0.30 $0.15 input $0.006 $0.003 cached $1.20 $0.60 output Context 1M tokens</main>
         """
         result = updater.fetch_ollama(FakeSession(FakeResponse(text=html)), "test")
-        self.assertEqual(result, {"input_price": 0.3, "output_price": 1.2})
+        self.assertEqual(result, {"input_price": 0.15, "output_price": 0.6})
 
     def test_ollama_page_without_cost_block_returns_no_prices(self):
         result = updater.fetch_ollama(
