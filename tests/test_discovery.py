@@ -61,7 +61,17 @@ class DiscoveryTests(unittest.TestCase):
         )
         self.assertEqual(set(model["values"]), {item["id"] for item in data["metrics"]})
         self.assertIsNone(model["values"]["healthbench_prof"])
+        self.assertEqual(model["provenance"], {})
+        self.assertIn("gpqa_diamond", model["values"])
         updater.validate_dataset({**data, "models": [*data["models"], model]})
+
+    def test_gpqa_diamond_alone_is_valid_benchmark_evidence(self):
+        additions = discover(
+            seed_data(),
+            {"deepseek/deepseek-v4.2-flash": prices()},
+            {"deepseek-v4-2-flash": {"gpqa_diamond": 71.2}},
+        )
+        self.assertEqual([item["id"] for item in additions], ["deepseek-v4.2-flash"])
 
     def test_missing_benchmark_evidence_blocks_discovery(self):
         before = seed_data()
@@ -159,6 +169,13 @@ class DiscoveryTests(unittest.TestCase):
                 self.assertEqual(added["values"]["input_price"], 0.2)
                 self.assertEqual(added["values"]["output_price"], 0.8)
                 self.assertEqual(added["values"]["terminal_bench"], 55.5)
+                self.assertEqual(
+                    added["provenance"]["input_price"]["source"], "openrouter"
+                )
+                self.assertEqual(
+                    added["provenance"]["terminal_bench"]["source"],
+                    "artificial_analysis",
+                )
                 self.assertEqual(written["last_updated"], "2026-12-15T08:00:00Z")
                 updater.validate_dataset(written)
                 before = path.read_bytes()

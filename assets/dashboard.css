@@ -367,6 +367,22 @@ textarea:focus-visible {
   background: var(--heatmap-empty-bg, var(--muted));
   color: var(--muted-foreground);
   font-weight: var(--weight-normal);
+  font-size: var(--font-size-xs);
+  white-space: normal;
+}
+
+.coverage-row td {
+  padding-block: var(--space-1);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--tracking-normal);
+  text-align: start;
+  border-block-end: var(--border-width) solid var(--border);
+}
+
+.table-shell tbody tr.coverage-row:hover td {
+  background: var(--card);
 }
 
 .fit-row th,

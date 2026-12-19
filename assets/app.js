@@ -103,6 +103,49 @@
     return `"${text.replaceAll('"', '""')}"`;
   }
 
+  const SOURCE_LABELS = {
+    seed: "Seed",
+    ollama: "Ollama",
+    openrouter: "OpenRouter",
+    artificial_analysis: "Artificial Analysis",
+    local: "Local",
+  };
+
+  function sourceLabel(source) {
+    if (!source) return "Unknown";
+    return SOURCE_LABELS[source] || source.replaceAll("_", " ");
+  }
+
+  function coverageSummary(models, metricId) {
+    const sources = {};
+    let published = 0;
+    models.forEach((model) => {
+      const value = model.values?.[metricId];
+      if (!isFiniteNumber(value)) return;
+      published += 1;
+      const source = model.provenance?.[metricId]?.source || "local";
+      sources[source] = (sources[source] || 0) + 1;
+    });
+    return { published, total: models.length, missing: models.length - published, sources };
+  }
+
+  function coverageText(models, metricId) {
+    const summary = coverageSummary(models, metricId);
+    const parts = Object.entries(summary.sources)
+      .sort((a, b) => b[1] - a[1] || sourceLabel(a[0]).localeCompare(sourceLabel(b[0])))
+      .map(([source, count]) => `${sourceLabel(source)} ${count}`);
+    const detail = parts.length ? ` · ${parts.join(", ")}` : "";
+    return `Coverage · ${summary.published}/${summary.total} published${detail}`;
+  }
+
+  function provenanceLabel(provenance) {
+    if (!provenance) return "";
+    const parts = [sourceLabel(provenance.source)];
+    if (provenance.basis) parts.push(provenance.basis);
+    if (provenance.fetched_at) parts.push(provenance.fetched_at.slice(0, 10));
+    return `Source: ${parts.join(", ")}`;
+  }
+
   function slugify(value) {
     return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "custom-model";
   }
@@ -132,7 +175,17 @@
   function mergedModels() {
     const base = state.data.models.map((model) => {
       const override = state.local.overrides[model.id];
-      return override ? { ...model, ...override, values: { ...model.values, ...override.values } } : model;
+      if (!override) return model;
+      const values = { ...model.values, ...override.values };
+      const provenance = { ...(model.provenance || {}) };
+      const changed = new Set();
+      Object.keys(override.values || {}).forEach((key) => {
+        if (override.values[key] !== model.values[key]) changed.add(key);
+      });
+      changed.forEach((key) => delete provenance[key]);
+      const result = { ...model, ...override, values, provenance };
+      if (changed.has("input_price") || changed.has("output_price")) delete result.off_peak;
+      return result;
     });
     return [...base, ...state.local.custom];
   }
@@ -214,12 +267,8 @@
     const value = model.values[metric.id];
     if (!isFiniteNumber(value)) {
       cell.classList.add("empty-cell");
-      cell.textContent = "—";
-      cell.title = `${model.name}: ${metric.label} not available`;
-      const missing = document.createElement("span");
-      missing.className = "sr-only";
-      missing.textContent = "Not available";
-      cell.append(missing);
+      cell.textContent = "Not published";
+      cell.title = `${model.name}: ${metric.label} not published`;
       return cell;
     }
     const values = metricValues(models, metric.id);
@@ -234,7 +283,14 @@
       if (score === 0) cell.dataset.rank = "worst";
     }
     const direction = metric.higher_is_better ? "Higher is better" : "Lower is better";
-    cell.title = `${model.name}: ${formatValue(metric, value)}. ${direction}. Relative score ${(score * 100).toFixed(0)} of 100.`;
+    const notes = [
+      `${model.name}: ${formatValue(metric, value)}. ${direction}. Relative score ${(score * 100).toFixed(0)} of 100.`,
+    ];
+    const provenance = model.provenance?.[metric.id];
+    if (provenance) notes.push(`${provenanceLabel(provenance)}.`);
+    const offPeak = model.off_peak?.values?.[metric.id];
+    if (isFiniteNumber(offPeak)) notes.push(`Ollama off-peak: ${formatValue(metric, offPeak)}.`);
+    cell.title = notes.join(" ");
     return cell;
   }
 
@@ -357,6 +413,13 @@
         row.append(label);
         models.forEach((model) => row.append(makeHeatCell(metric, model, models, palette)));
         body.append(row);
+        const coverageRow = document.createElement("tr");
+        coverageRow.className = "coverage-row";
+        const coverageCell = document.createElement("td");
+        coverageCell.colSpan = models.length + 1;
+        coverageCell.textContent = coverageText(models, metric.id);
+        coverageRow.append(coverageCell);
+        body.append(coverageRow);
       });
       table.append(body);
     });
@@ -629,7 +692,7 @@
     loadData();
   }
 
-  const api = { normalize, weightedFit, groupScore, formatValue, csvCell, heatColour, parseHex };
+  const api = { normalize, weightedFit, groupScore, formatValue, csvCell, heatColour, parseHex, coverageSummary, coverageText, sourceLabel, provenanceLabel };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

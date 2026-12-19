@@ -2,7 +2,7 @@
 
 A static, transposed heatmap for LLM pricing, coding, reasoning, and medical benchmarks. GitHub Actions refreshes `data/models.json` every day at 08:00 UTC. GitHub Pages serves the committed page without a database or server runtime.
 
-![LLM Benchmark Atlas showing tracked models across 12 pricing, coding, reasoning, and medical metrics](assets/dashboard-preview.png)
+![LLM Benchmark Atlas showing tracked models across 13 pricing, coding, reasoning, and medical metrics](assets/dashboard-preview.png)
 
 ## Run locally
 
@@ -25,7 +25,9 @@ Open `http://localhost:8000`.
 - Export the visible, ordered view as CSV or JSON.
 - Use **Reset local changes** to remove all local overrides and added models.
 
-The heatmap uses visible non-null values only. Lower prices score better. Equal values use the midpoint. Missing values remain neutral and do not affect normalization.
+The heatmap uses visible non-null values only. Lower prices score better. Equal values use the midpoint. Missing values remain neutral in normalization and show the label `Not published`.
+
+Each metric row carries a coverage row: published count over the visible columns, with source counts (for example, `Coverage · 3/4 published · Seed 2, OpenRouter 1`). Hover a value to see its source, basis, and fetch date. Prices use the provider standard list price; Ollama off-peak prices appear in the tooltip and never replace the list price.
 
 ## Update data
 
@@ -36,7 +38,11 @@ python scripts/update_benchmarks.py
 
 `ARTIFICIAL_ANALYSIS_API_KEY` is optional. Without it, the updater retains cached benchmark values. See `docs/PIPELINE.md` for source mappings and limitations.
 
-The updater validates values and schema, preserves cached values when upstream data is missing, and writes atomically. `last_updated` changes only when model data changes.
+The updater validates values and schema, preserves cached values when upstream data is missing, and writes atomically. `last_updated` changes only when model data changes. It keeps three separate kinds of information:
+
+- **13 metrics** across pricing and efficiency, coding and reasoning, reasoning and intelligence, and healthcare and medical. `gpqa_diamond` is supplied by Artificial Analysis. Other high-value benchmarks (SWE-bench Verified, LiveCodeBench, AIME) are not published in the verified Artificial Analysis API field list and stay `null` until a verified field exists.
+- **Per-value provenance** (`source`, `basis`, `fetched_at`) on every non-null value.
+- **Per-metric coalescing** across sources in precedence order `seed` < `ollama` < `openrouter` < `artificial_analysis`: the highest-priority source that supplies a valid value for that metric wins. Ollama off-peak prices live in a separate `off_peak` block and are never the canonical price.
 
 It also discovers newer versions within the existing model families. A new model requires an exact OpenRouter ID, valid input/output prices, and an exact Artificial Analysis benchmark record. Only the newest valid candidate per family is added. Existing models are never deleted. Without an Artificial Analysis key, ordinary updates continue but new-model discovery stays closed.
 

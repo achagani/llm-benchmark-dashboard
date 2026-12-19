@@ -7,6 +7,10 @@ const {
   csvCell,
   parseHex,
   heatColour,
+  coverageSummary,
+  coverageText,
+  sourceLabel,
+  provenanceLabel,
 } = require("../assets/app.js");
 
 const metrics = [
@@ -68,4 +72,37 @@ test("heatmap interpolation hits all three stops", () => {
   assert.equal(heatColour(0, palette), "rgb(254, 202, 202)");
   assert.equal(heatColour(0.5, palette), "rgb(254, 240, 138)");
   assert.equal(heatColour(1, palette), "rgb(187, 247, 208)");
+});
+
+test("coverage summary counts published values and provenance sources", () => {
+  const rows = [
+    { id: "a", values: { price: 1 }, provenance: { price: { source: "openrouter" } } },
+    { id: "b", values: { price: null }, provenance: {} },
+    { id: "c", values: { price: 2 }, provenance: { price: { source: "seed" } } },
+    { id: "d", values: { price: 3 }, provenance: { price: { source: "seed" } } },
+  ];
+  assert.deepEqual(coverageSummary(rows, "price"), {
+    published: 3,
+    total: 4,
+    missing: 1,
+    sources: { openrouter: 1, seed: 2 },
+  });
+  assert.equal(coverageText(rows, "price"), "Coverage · 3/4 published · Seed 2, OpenRouter 1");
+});
+
+test("values without provenance count as local coverage", () => {
+  const rows = [{ id: "custom", values: { price: 1 } }];
+  assert.deepEqual(coverageSummary(rows, "price").sources, { local: 1 });
+});
+
+test("source labels and provenance labels stay readable", () => {
+  assert.equal(sourceLabel("artificial_analysis"), "Artificial Analysis");
+  assert.equal(sourceLabel("openrouter"), "OpenRouter");
+  assert.equal(sourceLabel(undefined), "Unknown");
+  assert.equal(
+    provenanceLabel({ source: "openrouter", basis: "list", fetched_at: "2026-12-19T00:34:27Z" }),
+    "Source: OpenRouter, list, 2026-12-19",
+  );
+  assert.equal(provenanceLabel({ source: "seed", basis: "published", fetched_at: null }), "Source: Seed, published");
+  assert.equal(provenanceLabel(undefined), "");
 });

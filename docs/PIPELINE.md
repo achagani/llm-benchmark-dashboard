@@ -6,7 +6,7 @@
 
 - **Artificial Analysis:** `GET https://artificialanalysis.ai/api/v2/language/models`, authenticated with the `x-api-key` header from `ARTIFICIAL_ANALYSIS_API_KEY`. The script follows the documented pagination fields. The full evaluation set requires a Pro or Commercial key. Without a key, all Artificial Analysis fields stay unchanged.
 - **OpenRouter:** `GET https://openrouter.ai/api/v1/models`. No key is required for the public catalogue. Prompt and completion prices are converted from dollars per token to dollars per million tokens. Exact IDs are matched; fuzzy name matching is not used.
-- **Ollama:** configured model pages under `https://ollama.com/library/`. BeautifulSoup extracts the text, and a bounded parser reads only the `Cost /1M tokens` section. Both an input and output price must be present. Pages without that section, including non-cloud pages, produce no update. When a page lists peak and off-peak pairs, the parser selects the off-peak pair, matching the existing dashboard pricing convention.
+- **Ollama:** configured model pages under `https://ollama.com/library/`. BeautifulSoup extracts the text, and a bounded parser reads only the `Cost /1M tokens` section. Both an input and output price must be present. Pages without that section, including non-cloud pages, produce no update. When a page lists peak (standard list) and off-peak pairs, the parser returns them separately: the list pair becomes the canonical `input_price` and `output_price`, and the off-peak pair goes to the separate `off_peak` block. Off-peak prices never replace list prices.
 
 Set `ARTIFICIAL_ANALYSIS_BASE_URL` or `OPENROUTER_URL` in a test environment to override the documented endpoints. `HTTP_TIMEOUT_SECONDS` controls the request timeout and defaults to 20 seconds.
 
@@ -36,6 +36,7 @@ Without an Artificial Analysis key, existing models still update but no new mode
 | `intelligence_index` | `evaluations.artificial_analysis_intelligence_index` | none |
 | `terminal_bench` | `evaluations.terminalbench_v4_1` | multiply by 100 |
 | `frontier_code` | `evaluations.frontiercode_v2_0` | multiply by 100 |
+| `gpqa_diamond` | `evaluations.gpqa_diamond` | multiply by 100 |
 | `critpt_v2` | `evaluations.critpt_v2` | multiply by 100 |
 | `hle_diamond` | `evaluations.hle_diamond` | multiply by 100 |
 | `tb_science` | `evaluations.terminalbench_science` | multiply by 100 |
@@ -43,14 +44,17 @@ Without an Artificial Analysis key, existing models still update but no new mode
 | `healthbench_prof` | `evaluations.healthbench_professional` | multiply by 100 |
 | `healthbench_adj` | `evaluations.healthbench` | multiply by 100 |
 
-Both HealthBench API fields are documented as length-adjusted scores.
+Both HealthBench API fields are documented as length-adjusted scores. The `gpqa_diamond` field exists in the Artificial Analysis OpenAPI schema; SWE-bench Verified, LiveCodeBench, and AIME have no verified field in that API and are not added until one exists.
 
 ## Safety rules
 
 - Explicit source mappings prevent accidental matches between similarly named models.
 - Null, missing, malformed, non-finite, negative-price, and out-of-range percentage values never replace cached data.
 - Source failures are warnings, not data-deletion events.
-- Prices are merged in this order: Artificial Analysis, OpenRouter, then Ollama. The last valid source wins. This lets Ollama report its own cloud price for a model it hosts.
+- Prices are merged by source precedence: `seed` < `ollama` < `openrouter` < `artificial_analysis`. For each metric, the highest-priority source that supplies a valid value wins. Sources are coalesced per metric, so one source filling one metric never replaces another metric from a different source.
+- Every non-null metric value stores a `provenance` entry with `source`, `basis`, and `fetched_at`. Prices use the `list` basis (provider standard list price); other metrics use `published`. Seed values carry their fixture provenance and never overwrite a fetched value.
+- Ollama off-peak prices are stored separately under the model's `off_peak` block and shown in the tooltip, not as the canonical price. Price basis is always standard list price (or provider-published per-token price); no basis overwrites another.
+- The dashboard renders a coverage row under each metric: published count over the visible columns, with source counts. A missing value renders the label `Not published` and stays neutral in normalization.
 - The complete cached and updated document is schema-validated before an atomic `os.replace` write.
 - The update timestamp changes only when a value or model changes.
 

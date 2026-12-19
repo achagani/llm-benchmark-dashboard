@@ -54,6 +54,7 @@ BENCHMARK_METRICS = {
     "intelligence_index",
     "terminal_bench",
     "frontier_code",
+    "gpqa_diamond",
     "critpt_v2",
     "hle_diamond",
     "tb_science",
@@ -184,6 +185,7 @@ def discover_new_models(
                 "hosting": ["API"],
                 "effort": "max",
                 "values": {metric["id"]: None for metric in data["metrics"]},
+                "provenance": {},
                 "discovery": {
                     "family": family,
                     "version": version,

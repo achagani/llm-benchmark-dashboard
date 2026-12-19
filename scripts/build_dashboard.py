@@ -42,7 +42,7 @@ BODY = r"""
             <button class="btn btn-sm" type="button" data-filter="openai" aria-pressed="false">OpenAI</button>
           </div>
           <details class="column-picker">
-            <summary id="column-summary">Columns · 6/6</summary>
+            <summary id="column-summary">Columns · __MODEL_COUNT__/__MODEL_COUNT__</summary>
             <div id="column-options" class="column-options"></div>
           </details>
         </div>
@@ -96,7 +96,7 @@ BODY = r"""
   <section id="table-section" class="table-section" aria-labelledby="comparison-title" hidden>
     <div class="table-heading">
       <h2 id="comparison-title">Model comparison</h2>
-      <p id="visible-count">6 models · heatmaps use visible values</p>
+      <p id="visible-count">__MODEL_COUNT__ models · heatmaps use visible values</p>
     </div>
     <div class="table-shell">
       <div class="table-scroll">
@@ -105,7 +105,7 @@ BODY = r"""
         </table>
       </div>
     </div>
-    <p class="table-note">▲ best · ▼ worst · — not available. Scores compare only the columns currently shown. Select a model name to add a local override.</p>
+    <p class="table-note">▲ best · ▼ worst · Not published = no source value. A coverage row under each metric counts published values by source among visible columns. Hover a value for its source, basis, and fetch date; Ollama off-peak prices appear in the tooltip and never replace list prices. Select a model name to add a local override.</p>
   </section>
 
   <div id="status-region" class="status-region" role="status" aria-live="polite"></div>
@@ -113,7 +113,7 @@ BODY = r"""
 </main>
 
 <footer class="foot">
-  <div>Daily updates are scheduled for 08:00 UTC. Seed values retain the supplied specification; source failures never erase cached scores.</div>
+  <div>Daily updates are scheduled for 08:00 UTC. Prices use the provider standard list price. Each value keeps its source, basis, and fetch time, and the highest-priority source supplies each metric. Source failures never erase cached values.</div>
   <nav class="sources" aria-label="Data sources">
     <a href="https://artificialanalysis.ai" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>
     <a href="https://ollama.com" target="_blank" rel="noopener noreferrer">Ollama</a>
@@ -180,6 +180,7 @@ def main() -> None:
     extra_css = (ROOT / "assets" / "dashboard.css").read_text(encoding="utf-8")
     app_js = (ROOT / "assets" / "app.js").read_text(encoding="utf-8")
     html = kit.page("LLM Benchmark Atlas", BODY, extra_css=extra_css)
+    html = html.replace("__MODEL_COUNT__", str(len(data["models"])))
     html = html.replace('<html lang="en" class="dark">', '<html lang="en" class="light">', 1)
     html = html.replace(
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",

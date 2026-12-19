@@ -10,7 +10,7 @@ class ProjectTests(unittest.TestCase):
     def test_seed_schema_and_seven_models(self):
         data = json.loads((ROOT / "data/models.json").read_text())
         self.assertEqual(7, len(data["models"]))
-        self.assertEqual(12, len(data["metrics"]))
+        self.assertEqual(13, len(data["metrics"]))
         metric_ids = {metric["id"] for metric in data["metrics"]}
         for model in data["models"]:
             self.assertEqual(metric_ids, set(model["values"]))

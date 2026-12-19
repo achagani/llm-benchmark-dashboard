@@ -900,6 +900,22 @@ textarea:focus-visible {
   background: var(--heatmap-empty-bg, var(--muted));
   color: var(--muted-foreground);
   font-weight: var(--weight-normal);
+  font-size: var(--font-size-xs);
+  white-space: normal;
+}
+
+.coverage-row td {
+  padding-block: var(--space-1);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--tracking-normal);
+  text-align: start;
+  border-block-end: var(--border-width) solid var(--border);
+}
+
+.table-shell tbody tr.coverage-row:hover td {
+  background: var(--card);
 }
 
 .fit-row th,
@@ -1147,7 +1163,7 @@ dialog::backdrop {
             <button class="btn btn-sm" type="button" data-filter="openai" aria-pressed="false">OpenAI</button>
           </div>
           <details class="column-picker">
-            <summary id="column-summary">Columns · 6/6</summary>
+            <summary id="column-summary">Columns · 7/7</summary>
             <div id="column-options" class="column-options"></div>
           </details>
         </div>
@@ -1201,7 +1217,7 @@ dialog::backdrop {
   <section id="table-section" class="table-section" aria-labelledby="comparison-title" hidden>
     <div class="table-heading">
       <h2 id="comparison-title">Model comparison</h2>
-      <p id="visible-count">6 models · heatmaps use visible values</p>
+      <p id="visible-count">7 models · heatmaps use visible values</p>
     </div>
     <div class="table-shell">
       <div class="table-scroll">
@@ -1210,7 +1226,7 @@ dialog::backdrop {
         </table>
       </div>
     </div>
-    <p class="table-note">▲ best · ▼ worst · — not available. Scores compare only the columns currently shown. Select a model name to add a local override.</p>
+    <p class="table-note">▲ best · ▼ worst · Not published = no source value. A coverage row under each metric counts published values by source among visible columns. Hover a value for its source, basis, and fetch date; Ollama off-peak prices appear in the tooltip and never replace list prices. Select a model name to add a local override.</p>
   </section>
 
   <div id="status-region" class="status-region" role="status" aria-live="polite"></div>
@@ -1218,7 +1234,7 @@ dialog::backdrop {
 </main>
 
 <footer class="foot">
-  <div>Daily updates are scheduled for 08:00 UTC. Seed values retain the supplied specification; source failures never erase cached scores.</div>
+  <div>Daily updates are scheduled for 08:00 UTC. Prices use the provider standard list price. Each value keeps its source, basis, and fetch time, and the highest-priority source supplies each metric. Source failures never erase cached values.</div>
   <nav class="sources" aria-label="Data sources">
     <a href="https://artificialanalysis.ai" target="_blank" rel="noopener noreferrer">Artificial Analysis</a>
     <a href="https://ollama.com" target="_blank" rel="noopener noreferrer">Ollama</a>
@@ -1278,7 +1294,7 @@ dialog::backdrop {
 </dialog>
 
 </div>
-<script id="embedded-data" type="application/json">{"last_updated":"2026-12-18T17:24:47Z","sources":["https://artificialanalysis.ai","https://ollama.com","https://openrouter.ai"],"metrics":[{"id":"input_price","label":"Input / 1M","category":"Pricing & Efficiency","unit":"$","higher_is_better":false,"weight_group":"cost"},{"id":"output_price","label":"Output / 1M","category":"Pricing & Efficiency","unit":"$","higher_is_better":false,"weight_group":"cost"},{"id":"cost_per_task","label":"Cost / Task","category":"Pricing & Efficiency","unit":"$","higher_is_better":false,"weight_group":"cost"},{"id":"intelligence_index","label":"Intel. Index","category":"Pricing & Efficiency","unit":"score","higher_is_better":true,"weight_group":"reasoning"},{"id":"terminal_bench","label":"Terminal-Bench 4.1","category":"Coding & Reasoning","unit":"%","higher_is_better":true,"weight_group":"coding"},{"id":"frontier_code","label":"FrontierCode 2.0","category":"Coding & Reasoning","unit":"%","higher_is_better":true,"weight_group":"coding"},{"id":"critpt_v2","label":"CritPt v2","category":"Coding & Reasoning","unit":"%","higher_is_better":true,"weight_group":"reasoning"},{"id":"hle_diamond","label":"HLE-Diamond","category":"Coding & Reasoning","unit":"%","higher_is_better":true,"weight_group":"reasoning"},{"id":"tb_science","label":"TB-Science","category":"Coding & Reasoning","unit":"%","higher_is_better":true,"weight_group":"reasoning"},{"id":"aa_healthcare","label":"AA Healthcare Index","category":"Healthcare & Medical","unit":"score","higher_is_better":true,"weight_group":"medical"},{"id":"healthbench_prof","label":"HealthBench Prof.","category":"Healthcare & Medical","unit":"%","higher_is_better":true,"weight_group":"medical"},{"id":"healthbench_adj","label":"HealthBench (Len-Adj)","category":"Healthcare & Medical","unit":"%","higher_is_better":true,"weight_group":"medical"}],"models":[{"id":"claude-fable-5.2","name":"Claude Fable 5.2","provider":"Anthropic","hosting":["API"],"effort":"max","values":{"input_price":8.0,"output_price":40.0,"cost_per_task":26.54,"intelligence_index":65,"terminal_bench":65.8,"frontier_code":48.8,"critpt_v2":86.3,"hle_diamond":80.2,"tb_science":74.6,"aa_healthcare":65,"healthbench_prof":67.7,"healthbench_adj":59.6}},{"id":"gpt-6.3-astra","name":"GPT-6.3 Astra","provider":"OpenAI","hosting":["API"],"effort":"max","values":{"input_price":8.0,"output_price":40.0,"cost_per_task":6.13,"intelligence_index":64,"terminal_bench":67.3,"frontier_code":48.4,"critpt_v2":84.0,"hle_diamond":74.6,"tb_science":78.9,"aa_healthcare":null,"healthbench_prof":null,"healthbench_adj":null}},{"id":"claude-opus-5.5","name":"Claude Opus 5.5","provider":"Anthropic","hosting":["API"],"effort":"max","values":{"input_price":4.0,"output_price":20.0,"cost_per_task":10.04,"intelligence_index":59,"terminal_bench":65.8,"frontier_code":46.9,"critpt_v2":null,"hle_diamond":67.7,"tb_science":63.3,"aa_healthcare":58,"healthbench_prof":65.6,"healthbench_adj":60.6}},{"id":"claude-sonnet-5.5","name":"Claude Sonnet 5.5","provider":"Anthropic","hosting":["API"],"effort":"max","values":{"input_price":2.0,"output_price":10.0,"cost_per_task":10.02,"intelligence_index":55,"terminal_bench":63.9,"frontier_code":41.9,"critpt_v2":null,"hle_diamond":null,"tb_science":null,"aa_healthcare":54,"healthbench_prof":69.2,"healthbench_adj":62.1}},{"id":"kimi-k3.1-pro","name":"Kimi K3.1 Pro","provider":"Moonshot","hosting":["Ollama Cloud","API"],"effort":"max","values":{"input_price":2.0,"output_price":10.0,"cost_per_task":3.68,"intelligence_index":47,"terminal_bench":68.2,"frontier_code":25.5,"critpt_v2":49.5,"hle_diamond":37.3,"tb_science":34.3,"aa_healthcare":null,"healthbench_prof":57.6,"healthbench_adj":null}},{"id":"ds-v4.1-flash-1017","name":"DS V4.1 Flash 1017","provider":"DeepSeek","hosting":["Ollama Cloud","API"],"effort":"max","values":{"input_price":0.15,"output_price":0.6,"cost_per_task":0.6,"intelligence_index":32,"terminal_bench":32.3,"frontier_code":28.2,"critpt_v2":25.0,"hle_diamond":25.3,"tb_science":12.9,"aa_healthcare":41,"healthbench_prof":null,"healthbench_adj":null}},{"id":"ds-v4.1-flash-1214","name":"DS V4.1 Flash 1214","provider":"DeepSeek","hosting":["Ollama Cloud","API"],"effort":"max","values":{"input_price":0.15,"output_price":0.6,"cost_per_task":0.97,"intelligence_index":38,"terminal_bench":null,"frontier_code":null,"critpt_v2":null,"hle_diamond":null,"tb_science":null,"aa_healthcare":null,"healthbench_prof":null,"healthbench_adj":null}}]}</script>
+<script id="embedded-data" type="application/json">{"last_updated":"2026-12-19T00:34:27Z","sources":["https://artificialanalysis.ai","https://ollama.com","https://openrouter.ai"],"metrics":[{"id":"input_price","label":"Input / 1M","category":"Pricing & Efficiency","unit":"$","higher_is_better":false,"weight_group":"cost"},{"id":"output_price","label":"Output / 1M","category":"Pricing & Efficiency","unit":"$","higher_is_better":false,"weight_group":"cost"},{"id":"cost_per_task","label":"Cost / Task","category":"Pricing & Efficiency","unit":"$","higher_is_better":false,"weight_group":"cost"},{"id":"terminal_bench","label":"Terminal-Bench 4.1","category":"Coding & Reasoning","unit":"%","higher_is_better":true,"weight_group":"coding"},{"id":"frontier_code","label":"FrontierCode 2.0","category":"Coding & Reasoning","unit":"%","higher_is_better":true,"weight_group":"coding"},{"id":"intelligence_index","label":"Intel. Index","category":"Reasoning & Intelligence","unit":"score","higher_is_better":true,"weight_group":"reasoning"},{"id":"gpqa_diamond","label":"GPQA Diamond","category":"Reasoning & Intelligence","unit":"%","higher_is_better":true,"weight_group":"reasoning"},{"id":"critpt_v2","label":"CritPt v2","category":"Reasoning & Intelligence","unit":"%","higher_is_better":true,"weight_group":"reasoning"},{"id":"hle_diamond","label":"HLE-Diamond","category":"Reasoning & Intelligence","unit":"%","higher_is_better":true,"weight_group":"reasoning"},{"id":"tb_science","label":"TB-Science","category":"Reasoning & Intelligence","unit":"%","higher_is_better":true,"weight_group":"reasoning"},{"id":"aa_healthcare","label":"AA Healthcare Index","category":"Healthcare & Medical","unit":"score","higher_is_better":true,"weight_group":"medical"},{"id":"healthbench_prof","label":"HealthBench Prof.","category":"Healthcare & Medical","unit":"%","higher_is_better":true,"weight_group":"medical"},{"id":"healthbench_adj","label":"HealthBench (Len-Adj)","category":"Healthcare & Medical","unit":"%","higher_is_better":true,"weight_group":"medical"}],"models":[{"id":"claude-fable-5.2","name":"Claude Fable 5.2","provider":"Anthropic","hosting":["API"],"effort":"max","values":{"input_price":8.0,"output_price":40.0,"cost_per_task":26.54,"terminal_bench":65.8,"frontier_code":48.8,"intelligence_index":65,"gpqa_diamond":null,"critpt_v2":86.3,"hle_diamond":80.2,"tb_science":74.6,"aa_healthcare":65,"healthbench_prof":67.7,"healthbench_adj":59.6},"provenance":{"input_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"output_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"cost_per_task":{"source":"seed","basis":"published","fetched_at":null},"terminal_bench":{"source":"seed","basis":"published","fetched_at":null},"frontier_code":{"source":"seed","basis":"published","fetched_at":null},"intelligence_index":{"source":"seed","basis":"published","fetched_at":null},"critpt_v2":{"source":"seed","basis":"published","fetched_at":null},"hle_diamond":{"source":"seed","basis":"published","fetched_at":null},"tb_science":{"source":"seed","basis":"published","fetched_at":null},"aa_healthcare":{"source":"seed","basis":"published","fetched_at":null},"healthbench_prof":{"source":"seed","basis":"published","fetched_at":null},"healthbench_adj":{"source":"seed","basis":"published","fetched_at":null}}},{"id":"gpt-6.3-astra","name":"GPT-6.3 Astra","provider":"OpenAI","hosting":["API"],"effort":"max","values":{"input_price":8.0,"output_price":40.0,"cost_per_task":6.13,"terminal_bench":67.3,"frontier_code":48.4,"intelligence_index":64,"gpqa_diamond":null,"critpt_v2":84.0,"hle_diamond":74.6,"tb_science":78.9,"aa_healthcare":null,"healthbench_prof":null,"healthbench_adj":null},"provenance":{"input_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"output_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"cost_per_task":{"source":"seed","basis":"published","fetched_at":null},"terminal_bench":{"source":"seed","basis":"published","fetched_at":null},"frontier_code":{"source":"seed","basis":"published","fetched_at":null},"intelligence_index":{"source":"seed","basis":"published","fetched_at":null},"critpt_v2":{"source":"seed","basis":"published","fetched_at":null},"hle_diamond":{"source":"seed","basis":"published","fetched_at":null},"tb_science":{"source":"seed","basis":"published","fetched_at":null}}},{"id":"claude-opus-5.5","name":"Claude Opus 5.5","provider":"Anthropic","hosting":["API"],"effort":"max","values":{"input_price":4.0,"output_price":20.0,"cost_per_task":10.04,"terminal_bench":65.8,"frontier_code":46.9,"intelligence_index":59,"gpqa_diamond":null,"critpt_v2":null,"hle_diamond":67.7,"tb_science":63.3,"aa_healthcare":58,"healthbench_prof":65.6,"healthbench_adj":60.6},"provenance":{"input_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"output_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"cost_per_task":{"source":"seed","basis":"published","fetched_at":null},"terminal_bench":{"source":"seed","basis":"published","fetched_at":null},"frontier_code":{"source":"seed","basis":"published","fetched_at":null},"intelligence_index":{"source":"seed","basis":"published","fetched_at":null},"hle_diamond":{"source":"seed","basis":"published","fetched_at":null},"tb_science":{"source":"seed","basis":"published","fetched_at":null},"aa_healthcare":{"source":"seed","basis":"published","fetched_at":null},"healthbench_prof":{"source":"seed","basis":"published","fetched_at":null},"healthbench_adj":{"source":"seed","basis":"published","fetched_at":null}}},{"id":"claude-sonnet-5.5","name":"Claude Sonnet 5.5","provider":"Anthropic","hosting":["API"],"effort":"max","values":{"input_price":2.0,"output_price":10.0,"cost_per_task":10.02,"terminal_bench":63.9,"frontier_code":41.9,"intelligence_index":55,"gpqa_diamond":null,"critpt_v2":null,"hle_diamond":null,"tb_science":null,"aa_healthcare":54,"healthbench_prof":69.2,"healthbench_adj":62.1},"provenance":{"input_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"output_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"cost_per_task":{"source":"seed","basis":"published","fetched_at":null},"terminal_bench":{"source":"seed","basis":"published","fetched_at":null},"frontier_code":{"source":"seed","basis":"published","fetched_at":null},"intelligence_index":{"source":"seed","basis":"published","fetched_at":null},"aa_healthcare":{"source":"seed","basis":"published","fetched_at":null},"healthbench_prof":{"source":"seed","basis":"published","fetched_at":null},"healthbench_adj":{"source":"seed","basis":"published","fetched_at":null}}},{"id":"kimi-k3.1-pro","name":"Kimi K3.1 Pro","provider":"Moonshot","hosting":["Ollama Cloud","API"],"effort":"max","values":{"input_price":1.35,"output_price":6.75,"cost_per_task":3.68,"terminal_bench":68.2,"frontier_code":25.5,"intelligence_index":47,"gpqa_diamond":null,"critpt_v2":49.5,"hle_diamond":37.3,"tb_science":34.3,"aa_healthcare":null,"healthbench_prof":57.6,"healthbench_adj":null},"provenance":{"input_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"output_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"cost_per_task":{"source":"seed","basis":"published","fetched_at":null},"terminal_bench":{"source":"seed","basis":"published","fetched_at":null},"frontier_code":{"source":"seed","basis":"published","fetched_at":null},"intelligence_index":{"source":"seed","basis":"published","fetched_at":null},"critpt_v2":{"source":"seed","basis":"published","fetched_at":null},"hle_diamond":{"source":"seed","basis":"published","fetched_at":null},"tb_science":{"source":"seed","basis":"published","fetched_at":null},"healthbench_prof":{"source":"seed","basis":"published","fetched_at":null}}},{"id":"ds-v4.1-flash-1017","name":"DS V4.1 Flash 1017","provider":"DeepSeek","hosting":["Ollama Cloud","API"],"effort":"max","values":{"input_price":0.1,"output_price":0.4,"cost_per_task":0.6,"terminal_bench":32.3,"frontier_code":28.2,"intelligence_index":32,"gpqa_diamond":null,"critpt_v2":25.0,"hle_diamond":25.3,"tb_science":12.9,"aa_healthcare":41,"healthbench_prof":null,"healthbench_adj":null},"provenance":{"input_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"output_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"cost_per_task":{"source":"seed","basis":"published","fetched_at":null},"terminal_bench":{"source":"seed","basis":"published","fetched_at":null},"frontier_code":{"source":"seed","basis":"published","fetched_at":null},"intelligence_index":{"source":"seed","basis":"published","fetched_at":null},"critpt_v2":{"source":"seed","basis":"published","fetched_at":null},"hle_diamond":{"source":"seed","basis":"published","fetched_at":null},"tb_science":{"source":"seed","basis":"published","fetched_at":null},"aa_healthcare":{"source":"seed","basis":"published","fetched_at":null}},"off_peak":{"source":"ollama","basis":"off-peak","fetched_at":"2026-12-19T00:34:27Z","values":{"input_price":0.15,"output_price":0.6}}},{"id":"ds-v4.1-flash-1214","name":"DS V4.1 Flash 1214","provider":"DeepSeek","hosting":["Ollama Cloud","API"],"effort":"max","values":{"input_price":0.034,"output_price":0.6,"cost_per_task":0.97,"terminal_bench":null,"frontier_code":null,"intelligence_index":38,"gpqa_diamond":null,"critpt_v2":null,"hle_diamond":null,"tb_science":null,"aa_healthcare":null,"healthbench_prof":null,"healthbench_adj":null},"provenance":{"input_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"output_price":{"source":"openrouter","basis":"list","fetched_at":"2026-12-19T00:34:27Z"},"cost_per_task":{"source":"seed","basis":"published","fetched_at":null},"intelligence_index":{"source":"seed","basis":"published","fetched_at":null}},"off_peak":{"source":"ollama","basis":"off-peak","fetched_at":"2026-12-19T00:34:27Z","values":{"input_price":0.15,"output_price":0.6}}}]}</script>
 <script>(function () {
   "use strict";
 
@@ -1384,6 +1400,49 @@ dialog::backdrop {
     return `"${text.replaceAll('"', '""')}"`;
   }
 
+  const SOURCE_LABELS = {
+    seed: "Seed",
+    ollama: "Ollama",
+    openrouter: "OpenRouter",
+    artificial_analysis: "Artificial Analysis",
+    local: "Local",
+  };
+
+  function sourceLabel(source) {
+    if (!source) return "Unknown";
+    return SOURCE_LABELS[source] || source.replaceAll("_", " ");
+  }
+
+  function coverageSummary(models, metricId) {
+    const sources = {};
+    let published = 0;
+    models.forEach((model) => {
+      const value = model.values?.[metricId];
+      if (!isFiniteNumber(value)) return;
+      published += 1;
+      const source = model.provenance?.[metricId]?.source || "local";
+      sources[source] = (sources[source] || 0) + 1;
+    });
+    return { published, total: models.length, missing: models.length - published, sources };
+  }
+
+  function coverageText(models, metricId) {
+    const summary = coverageSummary(models, metricId);
+    const parts = Object.entries(summary.sources)
+      .sort((a, b) => b[1] - a[1] || sourceLabel(a[0]).localeCompare(sourceLabel(b[0])))
+      .map(([source, count]) => `${sourceLabel(source)} ${count}`);
+    const detail = parts.length ? ` · ${parts.join(", ")}` : "";
+    return `Coverage · ${summary.published}/${summary.total} published${detail}`;
+  }
+
+  function provenanceLabel(provenance) {
+    if (!provenance) return "";
+    const parts = [sourceLabel(provenance.source)];
+    if (provenance.basis) parts.push(provenance.basis);
+    if (provenance.fetched_at) parts.push(provenance.fetched_at.slice(0, 10));
+    return `Source: ${parts.join(", ")}`;
+  }
+
   function slugify(value) {
     return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "custom-model";
   }
@@ -1413,7 +1472,17 @@ dialog::backdrop {
   function mergedModels() {
     const base = state.data.models.map((model) => {
       const override = state.local.overrides[model.id];
-      return override ? { ...model, ...override, values: { ...model.values, ...override.values } } : model;
+      if (!override) return model;
+      const values = { ...model.values, ...override.values };
+      const provenance = { ...(model.provenance || {}) };
+      const changed = new Set();
+      Object.keys(override.values || {}).forEach((key) => {
+        if (override.values[key] !== model.values[key]) changed.add(key);
+      });
+      changed.forEach((key) => delete provenance[key]);
+      const result = { ...model, ...override, values, provenance };
+      if (changed.has("input_price") || changed.has("output_price")) delete result.off_peak;
+      return result;
     });
     return [...base, ...state.local.custom];
   }
@@ -1495,12 +1564,8 @@ dialog::backdrop {
     const value = model.values[metric.id];
     if (!isFiniteNumber(value)) {
       cell.classList.add("empty-cell");
-      cell.textContent = "—";
-      cell.title = `${model.name}: ${metric.label} not available`;
-      const missing = document.createElement("span");
-      missing.className = "sr-only";
-      missing.textContent = "Not available";
-      cell.append(missing);
+      cell.textContent = "Not published";
+      cell.title = `${model.name}: ${metric.label} not published`;
       return cell;
     }
     const values = metricValues(models, metric.id);
@@ -1515,7 +1580,14 @@ dialog::backdrop {
       if (score === 0) cell.dataset.rank = "worst";
     }
     const direction = metric.higher_is_better ? "Higher is better" : "Lower is better";
-    cell.title = `${model.name}: ${formatValue(metric, value)}. ${direction}. Relative score ${(score * 100).toFixed(0)} of 100.`;
+    const notes = [
+      `${model.name}: ${formatValue(metric, value)}. ${direction}. Relative score ${(score * 100).toFixed(0)} of 100.`,
+    ];
+    const provenance = model.provenance?.[metric.id];
+    if (provenance) notes.push(`${provenanceLabel(provenance)}.`);
+    const offPeak = model.off_peak?.values?.[metric.id];
+    if (isFiniteNumber(offPeak)) notes.push(`Ollama off-peak: ${formatValue(metric, offPeak)}.`);
+    cell.title = notes.join(" ");
     return cell;
   }
 
@@ -1638,6 +1710,13 @@ dialog::backdrop {
         row.append(label);
         models.forEach((model) => row.append(makeHeatCell(metric, model, models, palette)));
         body.append(row);
+        const coverageRow = document.createElement("tr");
+        coverageRow.className = "coverage-row";
+        const coverageCell = document.createElement("td");
+        coverageCell.colSpan = models.length + 1;
+        coverageCell.textContent = coverageText(models, metric.id);
+        coverageRow.append(coverageCell);
+        body.append(coverageRow);
       });
       table.append(body);
     });
@@ -1910,7 +1989,7 @@ dialog::backdrop {
     loadData();
   }
 
-  const api = { normalize, weightedFit, groupScore, formatValue, csvCell, heatColour, parseHex };
+  const api = { normalize, weightedFit, groupScore, formatValue, csvCell, heatColour, parseHex, coverageSummary, coverageText, sourceLabel, provenanceLabel };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
