@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-12-19T00:34:27Z",
+  "last_updated": "2026-12-19T13:58:34Z",
   "sources": [
     "https://artificialanalysis.ai",
     "https://ollama.com",
@@ -431,8 +431,8 @@
       ],
       "effort": "max",
       "values": {
-        "input_price": 1.35,
-        "output_price": 6.75,
+        "input_price": 0.207,
+        "output_price": 8.1,
         "cost_per_task": 3.68,
         "terminal_bench": 68.2,
         "frontier_code": 25.5,
@@ -449,12 +449,12 @@
         "input_price": {
           "source": "openrouter",
           "basis": "list",
-          "fetched_at": "2026-12-19T00:34:27Z"
+          "fetched_at": "2026-12-19T13:58:34Z"
         },
         "output_price": {
           "source": "openrouter",
           "basis": "list",
-          "fetched_at": "2026-12-19T00:34:27Z"
+          "fetched_at": "2026-12-19T13:58:34Z"
         },
         "cost_per_task": {
           "source": "seed",
@@ -594,7 +594,7 @@
       ],
       "effort": "max",
       "values": {
-        "input_price": 0.034,
+        "input_price": 0.15,
         "output_price": 0.6,
         "cost_per_task": 0.97,
         "terminal_bench": null,
@@ -612,7 +612,7 @@
         "input_price": {
           "source": "openrouter",
           "basis": "list",
-          "fetched_at": "2026-12-19T00:34:27Z"
+          "fetched_at": "2026-12-19T13:58:34Z"
         },
         "output_price": {
           "source": "openrouter",
