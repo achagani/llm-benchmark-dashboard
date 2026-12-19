@@ -158,13 +158,15 @@ if (report.interactions.contrast.minimum < 4.5) throw new Error(`Heatmap contras
 await evaluate(`document.querySelector('[data-filter="ollama"]').click()`);
 report.interactions.ollama = await evaluate(`(() => {
   const row = [...document.querySelectorAll('#benchmark-table tr')].find((r) => r.textContent.includes('Input / 1M'));
+  const embedded = JSON.parse(document.getElementById('embedded-data').textContent);
   return { columns: document.querySelectorAll('#benchmark-table thead th').length - 1,
+    expected: embedded.models.filter((model) => model.hosting.includes('Ollama Cloud')).length,
     names: [...document.querySelectorAll('#benchmark-table .model-edit')].map((el) => el.textContent),
     best: row.querySelector('[data-rank="best"]')?.textContent,
     worst: row.querySelector('[data-rank="worst"]')?.textContent,
     colors: [...row.querySelectorAll('td')].map((el) => getComputedStyle(el).backgroundColor) };
 })()`);
-if (report.interactions.ollama.columns !== 2) throw new Error("Ollama filter did not re-render two columns");
+if (report.interactions.ollama.columns !== report.interactions.ollama.expected) throw new Error("Ollama filter did not re-render the Ollama Cloud columns");
 await evaluate(`document.querySelector('[data-filter="all"]').click()`);
 await evaluate(`(() => {
   for (const group of ['coding', 'reasoning', 'medical']) {
